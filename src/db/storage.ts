@@ -235,3 +235,81 @@ export async function exportWorkspaceBackup(user: UserProfile): Promise<Workspac
       getAllByUser<Flashcard>('flashcards', user.id),
       getAllByUser<StudyNote>('notes', user.id),
       getAllByUser<StudySession>('studySessions', user.id),
+      getAllByUser<GlossaryEntry>('glossary', user.id),
+      getAllByUser<StudyLog>('studyLogs', user.id),
+      getAllByUser<MediaAttachment>('media', user.id),
+    ]);
+
+  const serializedMedia: WorkspaceBackup['media'] = [];
+  for (const m of media) {
+    if (m.blob) {
+      const dataUrl = await blobToDataUrl(m.blob);
+      serializedMedia.push({
+        id: m.id,
+        name: m.name,
+        mimeType: m.mimeType,
+        size: m.size,
+        kind: m.kind,
+        dataUrl,
+        createdAt: m.createdAt,
+      });
+    }
+  }
+
+  const { passwordHash: _ph, salt: _s, ...safeProfile } = user;
+
+  return {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    appName: 'LearnSphere',
+    profile: safeProfile,
+    courses,
+    quizzes,
+    quizAttempts,
+    flashcards,
+    notes,
+    studySessions,
+    glossary,
+    studyLogs,
+    media: serializedMedia,
+  };
+}
+
+export async function restoreWorkspaceBackup(userId: string, backup: WorkspaceBackup): Promise<void> {
+  if (!backup || backup.appName !== 'LearnSphere' || !Array.isArray(backup.courses)) {
+    throw new Error('Invalid LearnSphere backup file format.');
+  }
+
+  await clearAllUserData(userId);
+
+  const courses = (backup.courses || []).map((c) => ({ ...c, userId }));
+  const quizzes = (backup.quizzes || []).map((q) => ({ ...q, userId }));
+  const quizAttempts = (backup.quizAttempts || []).map((a) => ({ ...a, userId }));
+  const flashcards = (backup.flashcards || []).map((f) => ({ ...f, userId }));
+  const notes = (backup.notes || []).map((n) => ({ ...n, userId }));
+  const studySessions = (backup.studySessions || []).map((s) => ({ ...s, userId }));
+  const glossary = (backup.glossary || []).map((g) => ({ ...g, userId }));
+  const studyLogs = (backup.studyLogs || []).map((l) => ({ ...l, userId }));
+  const media: MediaAttachment[] = (backup.media || []).map((m) => ({
+    id: m.id,
+    userId,
+    name: m.name,
+    mimeType: m.mimeType,
+    size: m.size,
+    kind: m.kind,
+    blob: dataUrlToBlob(m.dataUrl, m.mimeType),
+    createdAt: m.createdAt,
+  }));
+
+  await Promise.all([
+    putManyRecords('courses', courses),
+    putManyRecords('quizzes', quizzes),
+    putManyRecords('quizAttempts', quizAttempts),
+    putManyRecords('flashcards', flashcards),
+    putManyRecords('notes', notes),
+    putManyRecords('studySessions', studySessions),
+    putManyRecords('glossary', glossary),
+    putManyRecords('studyLogs', studyLogs),
+    putManyRecords('media', media),
+  ]);
+}
