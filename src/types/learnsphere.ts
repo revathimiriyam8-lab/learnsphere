@@ -152,3 +152,78 @@ export interface StudyNote {
 }
 
 export interface StudySession {
+  id: string;
+  userId: string;
+  title: string;
+  courseId?: string;
+  date: string; // YYYY-MM-DD
+  startTime: string; // HH:MM
+  durationMinutes: number;
+  type: 'study' | 'quiz' | 'review' | 'pomodoro';
+  completed: boolean;
+  notes?: string;
+}
+
+export interface GlossaryEntry {
+  id: string;
+  userId: string;
+  term: string;
+  category: string;
+  formula?: string;
+  definition: string;
+  example?: string;
+  courseId?: string;
+  createdAt: string;
+}
+
+export interface StudyLog {
+  id: string;
+  userId: string;
+  date: string; // YYYY-MM-DD
+  minutes: number;
+  topic: string;
+  courseId?: string;
+  activityType: 'lesson' | 'quiz' | 'flashcards' | 'pomodoro' | 'practice';
+}
+
+export interface WorkspaceBackup {
+  version: number;
+  exportedAt: string;
+  appName: 'LearnSphere';
+  profile: Omit<UserProfile, 'passwordHash' | 'salt'>;
+  courses: Course[];
+  quizzes: Quiz[];
+  quizAttempts: QuizAttempt[];
+  flashcards: Flashcard[];
+  notes: StudyNote[];
+  studySessions: StudySession[];
+  glossary: GlossaryEntry[];
+  studyLogs: StudyLog[];
+  media: Array<{
+    id: string;
+    name: string;
+    mimeType: string;
+    size: number;
+    kind: 'image' | 'video';
+    dataUrl: string;
+    createdAt: string;
+  }>;
+}
+
+export interface CoursePackage {
+  version: number;
+  exportedAt: string;
+  appName: 'LearnSphere';
+  course: Omit<Course, 'userId'>;
+  quizzes: Array<Omit<Quiz, 'userId'>>;
+  flashcards: Array<Omit<Flashcard, 'userId'>>;
+  media?: Array<{
+    id: string;
+    name: string;
+    mimeType: string;
+    size: number;
+    kind: 'image' | 'video';
+    dataUrl: string;
+    createdAt: string;
+  }>;
+}
