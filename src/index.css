@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-cream-50: #FBF7F0;
+  --color-cream-100: #F5EFE4;
+  --color-cream-200: #E7DDD0;
+  --color-mint-50: #EEF9F4;
+  --color-mint-100: #D7F1E6;
+  --color-mint-300: #87D5B9;
+  --color-mint-600: #237A5D;
+  --color-mint-700: #1B614A;
+  --color-peach-50: #FFF3ED;
+  --color-peach-100: #FFE1D2;
+  --color-peach-300: #F5AC8E;
+  --color-peach-600: #C8522E;
+  --color-peach-700: #A43F21;
+  --color-ink-900: #172B24;
+  --color-ink-700: #334C43;
+  --color-ink-500: #576E65;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #FBF7F0;
+    color: #172B24;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #237A5D;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
