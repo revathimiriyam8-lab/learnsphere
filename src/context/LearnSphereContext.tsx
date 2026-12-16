@@ -295,3 +295,102 @@ export const LearnSphereProvider: React.FC<{ children: React.ReactNode }> = ({ c
     if (candidateHash !== found.passwordHash) {
       return { ok: false, error: 'Incorrect password. Please try again.' };
     }
+
+    const timeoutHours = keepSignedInDays ? 24 * 7 : found.sessionTimeoutHours || 24;
+    const newSession: SessionState = {
+      userId: found.id,
+      email: found.email,
+      name: found.name,
+      isDemo: Boolean(found.isDemo),
+      loggedInAt: new Date().toISOString(),
+      expiresAt: computeExpiryIso(timeoutHours),
+    };
+    saveStoredSession(newSession);
+    setSessionExpiredNotice('');
+    setSession(newSession);
+    setCurrentUser(found);
+    await loadUserWorkspace(found.id);
+    return { ok: true };
+  };
+
+  const loginDemo = async () => {
+    const demoId = 'demo_learner_local';
+    const demoEmail = 'demo@learnsphere.local';
+    const users = getStoredUsers();
+    let demoUser = users.find((u) => u.id === demoId);
+    if (!demoUser) {
+      const salt = generateSalt();
+      const passwordHash = await hashPassword('demo-local-session', salt);
+      demoUser = {
+        id: demoId,
+        name: 'Avery Chen (Demo)',
+        email: demoEmail,
+        passwordHash,
+        salt,
+        focusArea: 'Data Science & Cognitive Systems',
+        dailyGoalMinutes: 45,
+        weeklyQuizGoal: 3,
+        sessionTimeoutHours: 24,
+        isDemo: true,
+        createdAt: new Date().toISOString(),
+      };
+      saveStoredUsers([...users, demoUser]);
+      await seedUserWorkspace(demoId);
+    } else {
+      const existingCourses = await getAllByUser<Course>('courses', demoId);
+      if (existingCourses.length === 0) {
+        await seedUserWorkspace(demoId);
+      }
+    }
+
+    const newSession: SessionState = {
+      userId: demoUser.id,
+      email: demoUser.email,
+      name: demoUser.name,
+      isDemo: true,
+      loggedInAt: new Date().toISOString(),
+      expiresAt: computeExpiryIso(demoUser.sessionTimeoutHours || 24),
+    };
+    saveStoredSession(newSession);
+    setSessionExpiredNotice('');
+    setSession(newSession);
+    setCurrentUser(demoUser);
+    await loadUserWorkspace(demoUser.id);
+  };
+
+  const updateProfile = (
+    updates: Partial<
+      Pick<UserProfile, 'name' | 'focusArea' | 'dailyGoalMinutes' | 'weeklyQuizGoal' | 'sessionTimeoutHours'>
+    >
+  ) => {
+    if (!currentUser) return;
+    const updatedUser: UserProfile = {
+      ...currentUser,
+      ...updates,
+    };
+    const users = getStoredUsers().map((u) => (u.id === updatedUser.id ? updatedUser : u));
+    saveStoredUsers(users);
+    setCurrentUser(updatedUser);
+    if (session) {
+      const updatedSession: SessionState = {
+        ...session,
+        name: updatedUser.name,
+        expiresAt:
+          updates.sessionTimeoutHours !== undefined
+            ? computeExpiryIso(updates.sessionTimeoutHours)
+            : session.expiresAt,
+      };
+      saveStoredSession(updatedSession);
+      setSession(updatedSession);
+    }
+  };
+
+  const changePassword = async (
+    currentPassword: string,
+    newPassword: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    if (!currentUser) return { ok: false, error: 'Not signed in.' };
+    if (newPassword.length < 8) {
+      return { ok: false, error: 'New password must be at least 8 characters.' };
+    }
+    if (!currentUser.isDemo) {
