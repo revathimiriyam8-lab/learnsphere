@@ -156,3 +156,82 @@ export function getStoredSession(): SessionState | null {
 }
 
 export function saveStoredSession(session: SessionState | null): void {
+  if (!session) {
+    localStorage.removeItem(SESSION_KEY);
+  } else {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  }
+}
+
+export function generateSalt(): string {
+  const arr = new Uint8Array(16);
+  crypto.getRandomValues(arr);
+  return Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function hashPassword(password: string, salt: string): Promise<string> {
+  const enc = new TextEncoder();
+  if (crypto?.subtle) {
+    const keyMaterial = await crypto.subtle.importKey(
+      'raw',
+      enc.encode(password),
+      { name: 'PBKDF2' },
+      false,
+      ['deriveBits']
+    );
+    const derived = await crypto.subtle.deriveBits(
+      {
+        name: 'PBKDF2',
+        salt: enc.encode(salt),
+        iterations: 50000,
+        hash: 'SHA-256',
+      },
+      keyMaterial,
+      256
+    );
+    return Array.from(new Uint8Array(derived), (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  // Deterministic fallback if subtle is unavailable in restricted contexts
+  let hash = 0;
+  const combined = `${salt}:${password}`;
+  for (let i = 0; i < combined.length; i++) {
+    hash = (hash << 5) - hash + combined.charCodeAt(i);
+    hash |= 0;
+  }
+  return `fb_${Math.abs(hash).toString(16)}`;
+}
+
+// ---------- Backup & Restoration Helpers ----------
+
+export function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+export function dataUrlToBlob(dataUrl: string, fallbackMime: string): Blob {
+  const parts = dataUrl.split(',');
+  const header = parts[0] || '';
+  const base64 = parts[1] || '';
+  const mimeMatch = header.match(/data:([^;]+);base64/);
+  const mime = mimeMatch ? mimeMatch[1] : fallbackMime;
+  const binStr = atob(base64);
+  const bytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) {
+    bytes[i] = binStr.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mime });
+}
+
+export async function exportWorkspaceBackup(user: UserProfile): Promise<WorkspaceBackup> {
+  const [courses, quizzes, quizAttempts, flashcards, notes, studySessions, glossary, studyLogs, media] =
+    await Promise.all([
+      getAllByUser<Course>('courses', user.id),
+      getAllByUser<Quiz>('quizzes', user.id),
+      getAllByUser<QuizAttempt>('quizAttempts', user.id),
+      getAllByUser<Flashcard>('flashcards', user.id),
+      getAllByUser<StudyNote>('notes', user.id),
+      getAllByUser<StudySession>('studySessions', user.id),
