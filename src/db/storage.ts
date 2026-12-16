@@ -77,3 +77,82 @@ export async function getRecordById<T>(storeName: StoreName, id: string): Promis
 }
 
 export async function putRecord<T>(storeName: StoreName, record: T): Promise<void> {
+  const db = await openLearnSphereDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, 'readwrite');
+    tx.objectStore(storeName).put(record);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+export async function putManyRecords<T>(storeName: StoreName, records: T[]): Promise<void> {
+  if (records.length === 0) return;
+  const db = await openLearnSphereDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, 'readwrite');
+    const store = tx.objectStore(storeName);
+    for (const rec of records) {
+      store.put(rec);
+    }
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+export async function deleteRecord(storeName: StoreName, id: string): Promise<void> {
+  const db = await openLearnSphereDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, 'readwrite');
+    tx.objectStore(storeName).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+export async function clearUserStore(storeName: StoreName, userId: string): Promise<void> {
+  const items = await getAllByUser<{ id: string }>(storeName, userId);
+  if (items.length === 0) return;
+  const db = await openLearnSphereDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, 'readwrite');
+    const store = tx.objectStore(storeName);
+    for (const item of items) {
+      store.delete(item.id);
+    }
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+export async function clearAllUserData(userId: string): Promise<void> {
+  for (const store of STORES) {
+    await clearUserStore(store, userId);
+  }
+}
+
+// ---------- LocalStorage Auth & Password Hashing (Web Crypto API) ----------
+
+export function getStoredUsers(): UserProfile[] {
+  try {
+    const raw = localStorage.getItem(USERS_KEY);
+    return raw ? (JSON.parse(raw) as UserProfile[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveStoredUsers(users: UserProfile[]): void {
+  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+}
+
+export function getStoredSession(): SessionState | null {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    return raw ? (JSON.parse(raw) as SessionState) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveStoredSession(session: SessionState | null): void {
