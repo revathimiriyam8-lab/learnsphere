@@ -493,3 +493,102 @@ export const LearnSphereProvider: React.FC<{ children: React.ReactNode }> = ({ c
     for (const mod of course.modules) {
       for (const les of mod.lessons) {
         for (const aid of les.attachmentIds) {
+          attachedIds.add(aid);
+        }
+      }
+    }
+
+    const serializedMedia: NonNullable<CoursePackage['media']> = [];
+    for (const m of media) {
+      if (attachedIds.has(m.id) && m.blob) {
+        const dataUrl = await blobToDataUrl(m.blob);
+        serializedMedia.push({
+          id: m.id,
+          name: m.name,
+          mimeType: m.mimeType,
+          size: m.size,
+          kind: m.kind,
+          dataUrl,
+          createdAt: m.createdAt,
+        });
+      }
+    }
+
+    return {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      appName: 'LearnSphere',
+      course: cleanCourse,
+      quizzes: courseQuizzes,
+      flashcards: courseCards,
+      media: serializedMedia,
+    };
+  };
+
+  const importCoursePackage = async (pkg: CoursePackage): Promise<Course> => {
+    if (!currentUser) throw new Error('Must be logged in');
+    if (!pkg || pkg.appName !== 'LearnSphere' || !pkg.course || !Array.isArray(pkg.course.modules)) {
+      throw new Error('Invalid LearnSphere course package JSON.');
+    }
+    const newCourseId = `course_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const nowIso = new Date().toISOString();
+
+    const mediaIdMap = new Map<string, string>();
+    if (Array.isArray(pkg.media) && pkg.media.length > 0) {
+      const restoredMedia: MediaAttachment[] = pkg.media.map((m, idx) => {
+        const newMediaId = `media_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`;
+        mediaIdMap.set(m.id, newMediaId);
+        return {
+          id: newMediaId,
+          userId: currentUser.id,
+          name: m.name,
+          mimeType: m.mimeType,
+          size: m.size,
+          kind: m.kind,
+          blob: dataUrlToBlob(m.dataUrl, m.mimeType),
+          createdAt: m.createdAt || nowIso,
+        };
+      });
+      await putManyRecords('media', restoredMedia);
+      setMedia((prev) => [...restoredMedia, ...prev]);
+    }
+
+    const newCourse: Course = {
+      ...pkg.course,
+      id: newCourseId,
+      userId: currentUser.id,
+      order: courses.length,
+      enrolled: true,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      modules: pkg.course.modules.map((m, mi) => ({
+        ...m,
+        id: `${newCourseId}_m_${mi}_${Date.now()}`,
+        lessons: (m.lessons || []).map((l, li) => ({
+          ...l,
+          id: `${newCourseId}_l_${mi}_${li}_${Date.now()}`,
+          attachmentIds: (l.attachmentIds || [])
+            .map((oldId) => mediaIdMap.get(oldId))
+            .filter((x): x is string => Boolean(x)),
+        })),
+      })),
+    };
+    await saveCourse(newCourse);
+
+    if (Array.isArray(pkg.quizzes) && pkg.quizzes.length > 0) {
+      const importedQuizzes: Quiz[] = pkg.quizzes.map((q, qi) => ({
+        ...q,
+        id: `quiz_${Date.now()}_${qi}`,
+        userId: currentUser.id,
+        courseId: newCourseId,
+        createdAt: nowIso,
+      }));
+      await putManyRecords('quizzes', importedQuizzes);
+      setQuizzes((prev) => [...importedQuizzes, ...prev]);
+    }
+
+    if (Array.isArray(pkg.flashcards) && pkg.flashcards.length > 0) {
+      const today = getTodayIsoDate();
+      const importedCards: Flashcard[] = pkg.flashcards.map((f, fi) => ({
+        ...f,
+        id: `fc_${Date.now()}_${fi}`,
