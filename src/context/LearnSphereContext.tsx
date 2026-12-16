@@ -97,3 +97,102 @@ interface LearnSphereContextValue {
   saveGlossaryEntry: (entry: GlossaryEntry) => Promise<void>;
   deleteGlossaryEntry: (entryId: string) => Promise<void>;
 
+  logStudyMinutes: (params: {
+    minutes: number;
+    topic: string;
+    courseId?: string;
+    activityType: StudyLog['activityType'];
+  }) => Promise<void>;
+
+  exportFullBackup: () => Promise<WorkspaceBackup | null>;
+  restoreFromBackup: (backup: WorkspaceBackup) => Promise<void>;
+  resetDemoWorkspace: () => Promise<void>;
+}
+
+const LearnSphereContext = createContext<LearnSphereContextValue | null>(null);
+
+function computeExpiryIso(hours: number): string {
+  return new Date(Date.now() + Math.max(1, hours) * 3600 * 1000).toISOString();
+}
+
+export const LearnSphereProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [session, setSession] = useState<SessionState | null>(null);
+  const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [dataLoading, setDataLoading] = useState(false);
+  const [sessionExpiredNotice, setSessionExpiredNotice] = useState('');
+
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [media, setMedia] = useState<MediaAttachment[]>([]);
+  const [quizzes, setQuizzes] = useState<Quiz[]>([]);
+  const [quizAttempts, setQuizAttempts] = useState<QuizAttempt[]>([]);
+  const [flashcards, setFlashcards] = useState<Flashcard[]>([]);
+  const [notes, setNotes] = useState<StudyNote[]>([]);
+  const [studySessions, setStudySessions] = useState<StudySession[]>([]);
+  const [glossary, setGlossary] = useState<GlossaryEntry[]>([]);
+  const [studyLogs, setStudyLogs] = useState<StudyLog[]>([]);
+
+  const clearState = useCallback(() => {
+    setCourses([]);
+    setMedia([]);
+    setQuizzes([]);
+    setQuizAttempts([]);
+    setFlashcards([]);
+    setNotes([]);
+    setStudySessions([]);
+    setGlossary([]);
+    setStudyLogs([]);
+  }, []);
+
+  const logout = useCallback(() => {
+    saveStoredSession(null);
+    setSession(null);
+    setCurrentUser(null);
+    clearState();
+    if (typeof window !== 'undefined' && window.location.hash !== '#login') {
+      window.location.hash = '#login';
+    }
+  }, [clearState]);
+
+  const loadUserWorkspace = useCallback(async (userId: string) => {
+    setDataLoading(true);
+    try {
+      const [c, m, q, qa, f, n, ss, g, sl] = await Promise.all([
+        getAllByUser<Course>('courses', userId),
+        getAllByUser<MediaAttachment>('media', userId),
+        getAllByUser<Quiz>('quizzes', userId),
+        getAllByUser<QuizAttempt>('quizAttempts', userId),
+        getAllByUser<Flashcard>('flashcards', userId),
+        getAllByUser<StudyNote>('notes', userId),
+        getAllByUser<StudySession>('studySessions', userId),
+        getAllByUser<GlossaryEntry>('glossary', userId),
+        getAllByUser<StudyLog>('studyLogs', userId),
+      ]);
+      setCourses([...c].sort((a, b) => a.order - b.order));
+      setMedia(m);
+      setQuizzes(q);
+      setQuizAttempts([...qa].sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)));
+      setFlashcards(f);
+      setNotes([...n].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
+      setStudySessions([...ss].sort((a, b) => `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`)));
+      setGlossary([...g].sort((a, b) => a.term.localeCompare(b.term)));
+      setStudyLogs([...sl].sort((a, b) => b.date.localeCompare(a.date)));
+    } finally {
+      setDataLoading(false);
+    }
+  }, []);
+
+  // Restore session on boot with expiry enforcement
+  useEffect(() => {
+    const boot = async () => {
+      try {
+        const storedSession = getStoredSession();
+        if (storedSession) {
+          const isExpired =
+            !storedSession.expiresAt || new Date(storedSession.expiresAt).getTime() <= Date.now();
+          if (isExpired) {
+            saveStoredSession(null);
+            setSessionExpiredNotice('Your previous local session expired. Please sign in again.');
+          } else {
+            const users = getStoredUsers();
+            const found = users.find((u) => u.id === storedSession.userId);
