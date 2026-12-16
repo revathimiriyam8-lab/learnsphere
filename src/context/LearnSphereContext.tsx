@@ -196,3 +196,102 @@ export const LearnSphereProvider: React.FC<{ children: React.ReactNode }> = ({ c
           } else {
             const users = getStoredUsers();
             const found = users.find((u) => u.id === storedSession.userId);
+            if (found) {
+              setSession(storedSession);
+              setCurrentUser(found);
+              await loadUserWorkspace(found.id);
+            } else {
+              saveStoredSession(null);
+            }
+          }
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+    boot();
+  }, [loadUserWorkspace]);
+
+  // Periodic active session expiry watcher
+  useEffect(() => {
+    if (!session) return;
+    const interval = window.setInterval(() => {
+      if (new Date(session.expiresAt).getTime() <= Date.now()) {
+        logout();
+        setSessionExpiredNotice('Your local session timed out. Please sign in again to continue.');
+      }
+    }, 15000);
+    return () => window.clearInterval(interval);
+  }, [session, logout]);
+
+  const register = async (input: RegisterInput): Promise<{ ok: boolean; error?: string }> => {
+    const email = input.email.trim().toLowerCase();
+    const name = input.name.trim();
+    if (!name || name.length < 2) {
+      return { ok: false, error: 'Please enter your full name (at least 2 characters).' };
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return { ok: false, error: 'Please enter a valid email address.' };
+    }
+    if (input.password.length < 8) {
+      return { ok: false, error: 'Password must be at least 8 characters long.' };
+    }
+
+    const users = getStoredUsers();
+    if (users.some((u) => u.email === email)) {
+      return { ok: false, error: 'An account with this email already exists on this browser.' };
+    }
+
+    const salt = generateSalt();
+    const passwordHash = await hashPassword(input.password, salt);
+    const newUser: UserProfile = {
+      id: `user_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      name,
+      email,
+      passwordHash,
+      salt,
+      focusArea: input.focusArea.trim() || 'Interdisciplinary Self-Study',
+      dailyGoalMinutes: Math.max(10, Math.min(480, input.dailyGoalMinutes || 45)),
+      weeklyQuizGoal: 3,
+      sessionTimeoutHours: 24,
+      isDemo: false,
+      createdAt: new Date().toISOString(),
+    };
+
+    saveStoredUsers([...users, newUser]);
+    await seedUserWorkspace(newUser.id);
+
+    const newSession: SessionState = {
+      userId: newUser.id,
+      email: newUser.email,
+      name: newUser.name,
+      isDemo: false,
+      loggedInAt: new Date().toISOString(),
+      expiresAt: computeExpiryIso(newUser.sessionTimeoutHours || 24),
+    };
+    saveStoredSession(newSession);
+    setSessionExpiredNotice('');
+    setSession(newSession);
+    setCurrentUser(newUser);
+    await loadUserWorkspace(newUser.id);
+    return { ok: true };
+  };
+
+  const login = async (
+    emailRaw: string,
+    password: string,
+    keepSignedInDays = false
+  ): Promise<{ ok: boolean; error?: string }> => {
+    const email = emailRaw.trim().toLowerCase();
+    if (!email || !password) {
+      return { ok: false, error: 'Please enter both email and password.' };
+    }
+    const users = getStoredUsers();
+    const found = users.find((u) => u.email === email);
+    if (!found) {
+      return { ok: false, error: 'No local account found for that email on this browser.' };
+    }
+    const candidateHash = await hashPassword(password, found.salt);
+    if (candidateHash !== found.passwordHash) {
+      return { ok: false, error: 'Incorrect password. Please try again.' };
+    }
