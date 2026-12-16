@@ -75,3 +75,80 @@ export interface Question {
   options?: string[];
   correctAnswer: string;
   acceptedAnswers?: string[];
+  rubric?: string;
+  explanation: string;
+  points: number;
+}
+
+export interface Quiz {
+  id: string;
+  userId: string;
+  courseId?: string;
+  title: string;
+  description: string;
+  topic: string;
+  timeLimitMinutes: number;
+  passingScore: number;
+  questions: Question[];
+  createdAt: string;
+}
+
+export interface QuizAnswerRecord {
+  questionId: string;
+  userAnswer: string;
+  isCorrect?: boolean;
+  pointsEarned: number;
+  maxPoints: number;
+  manualFeedback?: string;
+  evaluated: boolean;
+}
+
+export interface QuizAttempt {
+  id: string;
+  userId: string;
+  quizId: string;
+  quizTitle: string;
+  courseId?: string;
+  topic: string;
+  startedAt: string;
+  submittedAt: string;
+  durationSeconds: number;
+  answers: QuizAnswerRecord[];
+  objectiveScore: number;
+  objectiveMax: number;
+  totalScore: number;
+  maxScore: number;
+  percentage: number;
+  passed: boolean;
+  needsManualReview: boolean;
+}
+
+export interface Flashcard {
+  id: string;
+  userId: string;
+  deckName: string;
+  courseId?: string;
+  front: string;
+  back: string;
+  hint?: string;
+  intervalDays: number;
+  easeFactor: number;
+  repetitions: number;
+  dueDate: string; // YYYY-MM-DD
+  lastReviewedAt?: string;
+  createdAt: string;
+}
+
+export interface StudyNote {
+  id: string;
+  userId: string;
+  title: string;
+  courseId?: string;
+  lessonId?: string;
+  content: string;
+  tags: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface StudySession {
