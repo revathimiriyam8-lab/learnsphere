@@ -691,3 +691,100 @@ export const LearnSphereProvider: React.FC<{ children: React.ReactNode }> = ({ c
     if (!currentUser || params.minutes <= 0) return;
     const entry: StudyLog = {
       id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      userId: currentUser.id,
+      date: getTodayIsoDate(),
+      minutes: Math.round(params.minutes),
+      topic: params.topic || 'Self-Study',
+      courseId: params.courseId,
+      activityType: params.activityType,
+    };
+    await putRecord('studyLogs', entry);
+    setStudyLogs((prev) => [entry, ...prev]);
+  };
+
+  const exportFullBackup = async (): Promise<WorkspaceBackup | null> => {
+    if (!currentUser) return null;
+    return exportWorkspaceBackup(currentUser);
+  };
+
+  const restoreFromBackup = async (backup: WorkspaceBackup) => {
+    if (!currentUser) throw new Error('Must be signed in');
+    await restoreWorkspaceBackup(currentUser.id, backup);
+    if (backup.profile) {
+      updateProfile({
+        name: backup.profile.name || currentUser.name,
+        focusArea: backup.profile.focusArea || currentUser.focusArea,
+        dailyGoalMinutes: backup.profile.dailyGoalMinutes || currentUser.dailyGoalMinutes,
+        weeklyQuizGoal: backup.profile.weeklyQuizGoal || currentUser.weeklyQuizGoal,
+      });
+    }
+    await loadUserWorkspace(currentUser.id);
+  };
+
+  const resetDemoWorkspace = async () => {
+    if (!currentUser) return;
+    await clearAllUserData(currentUser.id);
+    await seedUserWorkspace(currentUser.id);
+    await loadUserWorkspace(currentUser.id);
+  };
+
+  return (
+    <LearnSphereContext.Provider
+      value={{
+        session,
+        currentUser,
+        loading,
+        dataLoading,
+        sessionExpiredNotice,
+        clearSessionExpiredNotice: () => setSessionExpiredNotice(''),
+        courses,
+        media,
+        quizzes,
+        quizAttempts,
+        flashcards,
+        notes,
+        studySessions,
+        glossary,
+        studyLogs,
+        register,
+        login,
+        loginDemo,
+        logout,
+        updateProfile,
+        changePassword,
+        deleteAccount,
+        refreshWorkspace,
+        saveCourse,
+        deleteCourse,
+        reorderCourses,
+        uploadMediaFile,
+        deleteMediaFile,
+        exportCoursePackage,
+        importCoursePackage,
+        saveQuiz,
+        deleteQuiz,
+        saveQuizAttempt,
+        saveFlashcard,
+        deleteFlashcard,
+        saveNote,
+        deleteNote,
+        saveStudySession,
+        deleteStudySession,
+        saveGlossaryEntry,
+        deleteGlossaryEntry,
+        logStudyMinutes,
+        exportFullBackup,
+        restoreFromBackup,
+        resetDemoWorkspace,
+      }}
+    >
+      {children}
+    </LearnSphereContext.Provider>
+  );
+};
+
+export function useLearnSphere() {
+  const ctx = useContext(LearnSphereContext);
+  if (!ctx) throw new Error('useLearnSphere must be used inside LearnSphereProvider');
+  return ctx;
+}
