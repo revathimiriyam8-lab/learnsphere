@@ -3,3 +3,6 @@
   "description": "A local-first self-learning and course management platform with rich lessons, spaced-repetition flashcards, timed assessments, study tools, and progress analytics.",
   "requestFramePermissions": [],
   "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
