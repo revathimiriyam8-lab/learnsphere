@@ -121,3 +121,125 @@ export function createSeedData(userId: string) {
               completed: true,
               completedAt: nowIso,
               attachmentIds: [],
+              contentHtml: `<h2>Choosing the Right Browser Storage Engine</h2>
+<p>Not all browser storage APIs serve the same workload. Combining <code>localStorage</code> for small synchronous preferences with <code>IndexedDB</code> for structured records and binary media blobs unlocks desktop-grade speed offline.</p>
+<ul>
+  <li><strong>LocalStorage</strong>: Synchronous key-value strings (~5 MB limit). Ideal for session tokens and compact UI settings.</li>
+  <li><strong>IndexedDB</strong>: Asynchronous transactional object stores with indexes. Handles hundreds of megabytes, including video and image <code>Blob</code> objects.</li>
+</ul>`,
+            },
+            {
+              id: `${userId}_l_arch_2`,
+              title: 'Safe Rich-Text Sanitization Boundaries',
+              durationMinutes: 25,
+              completed: false,
+              attachmentIds: [],
+              contentHtml: `<h2>Neutralizing XSS Before Rendering</h2>
+<p>Whenever an application accepts formatted HTML from an editor or imported package, never trust raw markup. Parse the markup with <code>DOMParser</code> and allowlist only safe structural tags and validated <code>http/https</code> links.</p>
+<blockquote>Rule of thumb: Strip all inline event attributes (<code>onclick</code>, <code>onerror</code>) and reject <code>javascript:</code> URI schemes.</blockquote>`,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: `${userId}_course_cog`,
+      userId,
+      title: 'Cognitive Science & Memory Mastery',
+      subtitle: 'Spaced repetition, retrieval practice, and deep focus habits',
+      description:
+        'Apply evidence-based learning science—the spacing effect, active recall, and Pomodoro ultradian rhythms—to retain complex material long term.',
+      category: 'Cognitive Science',
+      difficulty: 'Foundational',
+      estimatedHours: 5,
+      coverImage: '/src/assets/images/course_cognitive_science_1797395801675.jpg',
+      order: 2,
+      enrolled: true,
+      lastAccessedLessonId: `${userId}_l_cog_1`,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      modules: [
+        {
+          id: `${userId}_m_cog_1`,
+          title: 'Memory Consolidation & Recall',
+          lessons: [
+            {
+              id: `${userId}_l_cog_1`,
+              title: 'The Ebbinghaus Forgetting Curve & SM-2',
+              durationMinutes: 18,
+              completed: true,
+              completedAt: nowIso,
+              attachmentIds: [],
+              contentHtml: `<h2>Fighting Exponential Decay With Timed Retrieval</h2>
+<p>Without review, newly learned material decays rapidly within 48 hours. Each active retrieval right before you forget flattens the decay curve and doubles or triples your retention interval.</p>
+<h3>How SM-2 Calculates Your Next Review</h3>
+<p>The SuperMemo-2 (SM-2) algorithm tracks an <strong>Ease Factor</strong> (starting at 2.5) and adjusts the next interval based on recall quality from <em>Again</em> to <em>Easy</em>.</p>`,
+            },
+            {
+              id: `${userId}_l_cog_2`,
+              title: 'Interleaving vs. Blocked Practice',
+              durationMinutes: 16,
+              completed: false,
+              attachmentIds: [],
+              contentHtml: `<h2>Why Mixing Problem Types Improves Exam Transfer</h2>
+<p>Blocked practice feels fluent in the moment because your brain stays in one groove. Interleaving forces you to identify <em>which</em> strategy fits each problem before solving it—building durable discrimination skills.</p>`,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: `${userId}_course_calc`,
+      userId,
+      title: 'Harmonic Motion & Vector Calculus',
+      subtitle: 'Derivatives, tangent vectors, and wave superposition',
+      description:
+        'Visualize derivatives as tangent vectors, understand simple harmonic oscillators, and connect trigonometric waves to Fourier decomposition.',
+      category: 'Physics & Logic',
+      difficulty: 'Advanced',
+      estimatedHours: 9,
+      coverImage: '/src/assets/images/course_calculus_physics_1797395804303.jpg',
+      order: 3,
+      enrolled: false,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      modules: [
+        {
+          id: `${userId}_m_calc_1`,
+          title: 'Oscillations & Tangent Vectors',
+          lessons: [
+            {
+              id: `${userId}_l_calc_1`,
+              title: 'Phase, Angular Frequency & Velocity Vectors',
+              durationMinutes: 28,
+              completed: false,
+              attachmentIds: [],
+              contentHtml: `<h2>From Uniform Circular Motion to Sine Waves</h2>
+<p>Projecting a point moving around the unit circle onto the vertical axis produces <code>y(t) = A sin(ωt + φ)</code>. Its instantaneous velocity vector is tangent to the trajectory and reaches maximum magnitude at equilibrium.</p>
+<pre><code>v(t) = dy/dt = A·ω·cos(ωt + φ)</code></pre>`,
+            },
+          ],
+        },
+      ],
+    },
+  ];
+
+  const quizzes: Quiz[] = [
+    {
+      id: `${userId}_quiz_stats_1`,
+      userId,
+      courseId: courses[0].id,
+      title: 'Probability & Normal Distribution Check',
+      description: 'Tests conditional probability, Z-scores, and Central Limit Theorem intuition.',
+      topic: 'Data & Math',
+      timeLimitMinutes: 10,
+      passingScore: 70,
+      createdAt: nowIso,
+      questions: [
+        {
+          id: 'q1',
+          type: 'mcq',
+          prompt: 'If a normal distribution has mean μ = 50 and standard deviation σ = 5, what is the Z-score of x = 60?',
+          options: ['+1.0', '+2.0', '+2.5', '-2.0'],
+          correctAnswer: '+2.0',
+          explanation: 'Z = (x - μ) / σ = (60 - 50) / 5 = +2.0 standard deviations above the mean.',
