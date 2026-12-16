@@ -394,3 +394,102 @@ export const LearnSphereProvider: React.FC<{ children: React.ReactNode }> = ({ c
       return { ok: false, error: 'New password must be at least 8 characters.' };
     }
     if (!currentUser.isDemo) {
+      const checkHash = await hashPassword(currentPassword, currentUser.salt);
+      if (checkHash !== currentUser.passwordHash) {
+        return { ok: false, error: 'Current password is incorrect.' };
+      }
+    }
+    const newSalt = generateSalt();
+    const newHash = await hashPassword(newPassword, newSalt);
+    const updatedUser: UserProfile = {
+      ...currentUser,
+      salt: newSalt,
+      passwordHash: newHash,
+    };
+    saveStoredUsers(getStoredUsers().map((u) => (u.id === updatedUser.id ? updatedUser : u)));
+    setCurrentUser(updatedUser);
+    return { ok: true };
+  };
+
+  const deleteAccount = async () => {
+    if (!currentUser) return;
+    const uid = currentUser.id;
+    await clearAllUserData(uid);
+    saveStoredUsers(getStoredUsers().filter((u) => u.id !== uid));
+    logout();
+  };
+
+  const refreshWorkspace = async () => {
+    if (!currentUser) return;
+    await loadUserWorkspace(currentUser.id);
+  };
+
+  const saveCourse = async (course: Course) => {
+    const updated = { ...course, updatedAt: new Date().toISOString() };
+    await putRecord('courses', updated);
+    setCourses((prev) => {
+      const exists = prev.some((c) => c.id === updated.id);
+      const next = exists ? prev.map((c) => (c.id === updated.id ? updated : c)) : [...prev, updated];
+      return next.sort((a, b) => a.order - b.order);
+    });
+  };
+
+  const deleteCourse = async (courseId: string) => {
+    await deleteRecord('courses', courseId);
+    setCourses((prev) => prev.filter((c) => c.id !== courseId));
+  };
+
+  const reorderCourses = async (orderedIds: string[]) => {
+    const map = new Map<string, Course>(courses.map((c) => [c.id, c]));
+    const updatedList: Course[] = [];
+    orderedIds.forEach((id, idx) => {
+      const item = map.get(id);
+      if (item) {
+        updatedList.push({ ...item, order: idx });
+      }
+    });
+    await putManyRecords('courses', updatedList);
+    setCourses(updatedList);
+  };
+
+  const uploadMediaFile = async (file: File): Promise<MediaAttachment> => {
+    if (!currentUser) throw new Error('Must be logged in');
+    if (file.size > 50 * 1024 * 1024) {
+      throw new Error('File exceeds the 50 MB per-attachment browser quota.');
+    }
+    const kind: 'image' | 'video' = file.type.startsWith('video/') ? 'video' : 'image';
+    const record: MediaAttachment = {
+      id: `media_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      userId: currentUser.id,
+      name: file.name,
+      mimeType: file.type || (kind === 'video' ? 'video/mp4' : 'image/png'),
+      size: file.size,
+      kind,
+      blob: file,
+      createdAt: new Date().toISOString(),
+    };
+    await putRecord('media', record);
+    setMedia((prev) => [record, ...prev]);
+    return record;
+  };
+
+  const deleteMediaFile = async (mediaId: string) => {
+    await deleteRecord('media', mediaId);
+    setMedia((prev) => prev.filter((m) => m.id !== mediaId));
+  };
+
+  const exportCoursePackage = async (courseId: string): Promise<CoursePackage | null> => {
+    const course = courses.find((c) => c.id === courseId);
+    if (!course) return null;
+    const { userId: _uid, ...cleanCourse } = course;
+    const courseQuizzes = quizzes
+      .filter((q) => q.courseId === course.id)
+      .map(({ userId: _qUid, ...rest }) => rest);
+    const courseCards = flashcards
+      .filter((f) => f.courseId === course.id)
+      .map(({ userId: _fUid, ...rest }) => rest);
+
+    const attachedIds = new Set<string>();
+    for (const mod of course.modules) {
+      for (const les of mod.lessons) {
+        for (const aid of les.attachmentIds) {
