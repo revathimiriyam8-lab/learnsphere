@@ -488,3 +488,124 @@ export function createSeedData(userId: string) {
       updatedAt: nowIso,
     },
   ];
+
+  const studySessions: StudySession[] = [
+    {
+      id: `${userId}_sess_1`,
+      userId,
+      title: 'Finish Z-Scores Lesson & Practice Drill',
+      courseId: courses[0].id,
+      date: today,
+      startTime: '18:00',
+      durationMinutes: 40,
+      type: 'study',
+      completed: false,
+      notes: 'Focus on Empirical Rule edge cases.',
+    },
+    {
+      id: `${userId}_sess_2`,
+      userId,
+      title: 'Spaced Repetition Review Queue',
+      courseId: courses[2].id,
+      date: addDaysIsoDate(today, 1),
+      startTime: '09:30',
+      durationMinutes: 20,
+      type: 'review',
+      completed: false,
+      notes: 'Clear all due flashcards.',
+    },
+    {
+      id: `${userId}_sess_3`,
+      userId,
+      title: 'Timed Assessment: Probability Check',
+      courseId: courses[0].id,
+      date: addDaysIsoDate(today, 2),
+      startTime: '17:00',
+      durationMinutes: 25,
+      type: 'quiz',
+      completed: false,
+    },
+  ];
+
+  const glossary: GlossaryEntry[] = [
+    {
+      id: `${userId}_gl_1`,
+      userId,
+      term: 'Standard Error (SE)',
+      category: 'Statistics',
+      formula: 'SE = σ / √n',
+      definition: 'The standard deviation of a sampling distribution, measuring how tightly sample means cluster around the true population mean.',
+      example: 'If σ = 12 and n = 36, SE = 12 / 6 = 2.',
+      courseId: courses[0].id,
+      createdAt: nowIso,
+    },
+    {
+      id: `${userId}_gl_2`,
+      userId,
+      term: 'Bayes’ Theorem',
+      category: 'Probability',
+      formula: 'P(A|B) = P(B|A)·P(A) / P(B)',
+      definition: 'Updates the probability of a hypothesis A given newly observed evidence B.',
+      example: 'Used in medical diagnostics to combine test sensitivity with base-rate prevalence.',
+      courseId: courses[0].id,
+      createdAt: nowIso,
+    },
+    {
+      id: `${userId}_gl_3`,
+      userId,
+      term: 'Simple Harmonic Velocity',
+      category: 'Physics & Calculus',
+      formula: 'v(t) = A·ω·cos(ωt + φ)',
+      definition: 'Instantaneous rate of change of position for an oscillator with amplitude A and angular frequency ω.',
+      example: 'Peak speed occurs at equilibrium where cos(ωt + φ) = ±1.',
+      courseId: courses[3].id,
+      createdAt: nowIso,
+    },
+    {
+      id: `${userId}_gl_4`,
+      userId,
+      term: 'Spaced Repetition (SM-2)',
+      category: 'Cognitive Science',
+      formula: 'I(n) = I(n-1) × EF',
+      definition: 'Scheduling method that expands intervals between flashcard reviews by an Ease Factor (EF) after successful active recall.',
+      example: 'A card rated Good at 6 days with EF 2.5 jumps to 15 days.',
+      courseId: courses[2].id,
+      createdAt: nowIso,
+    },
+  ];
+
+  const studyLogs: StudyLog[] = [
+    { id: `${userId}_log_1`, userId, date: addDaysIsoDate(today, -6), minutes: 35, topic: 'Cognitive Science', courseId: courses[2].id, activityType: 'lesson' },
+    { id: `${userId}_log_2`, userId, date: addDaysIsoDate(today, -5), minutes: 45, topic: 'Data & Math', courseId: courses[0].id, activityType: 'lesson' },
+    { id: `${userId}_log_3`, userId, date: addDaysIsoDate(today, -4), minutes: 25, topic: 'Software Systems', courseId: courses[1].id, activityType: 'pomodoro' },
+    { id: `${userId}_log_4`, userId, date: addDaysIsoDate(today, -3), minutes: 30, topic: 'Cognitive Science', courseId: courses[2].id, activityType: 'quiz' },
+    { id: `${userId}_log_5`, userId, date: addDaysIsoDate(today, -2), minutes: 50, topic: 'Software Systems', courseId: courses[1].id, activityType: 'lesson' },
+    { id: `${userId}_log_6`, userId, date: addDaysIsoDate(today, -1), minutes: 40, topic: 'Data & Math', courseId: courses[0].id, activityType: 'quiz' },
+    { id: `${userId}_log_7`, userId, date: today, minutes: 20, topic: 'Data & Math', courseId: courses[0].id, activityType: 'flashcards' },
+  ];
+
+  return {
+    courses,
+    quizzes,
+    quizAttempts,
+    flashcards,
+    notes,
+    studySessions,
+    glossary,
+    studyLogs,
+  };
+}
+
+export async function seedUserWorkspace(userId: string): Promise<void> {
+  const seed = createSeedData(userId);
+  await Promise.all([
+    putManyRecords('courses', seed.courses),
+    putManyRecords('quizzes', seed.quizzes),
+    putManyRecords('quizAttempts', seed.quizAttempts),
+    putManyRecords('flashcards', seed.flashcards),
+    putManyRecords('notes', seed.notes),
+    putManyRecords('studySessions', seed.studySessions),
+    putManyRecords('glossary', seed.glossary),
+    putManyRecords('studyLogs', seed.studyLogs),
+  ]);
+}
