@@ -592,3 +592,102 @@ export const LearnSphereProvider: React.FC<{ children: React.ReactNode }> = ({ c
       const importedCards: Flashcard[] = pkg.flashcards.map((f, fi) => ({
         ...f,
         id: `fc_${Date.now()}_${fi}`,
+        userId: currentUser.id,
+        courseId: newCourseId,
+        dueDate: today,
+        createdAt: nowIso,
+      }));
+      await putManyRecords('flashcards', importedCards);
+      setFlashcards((prev) => [...importedCards, ...prev]);
+    }
+
+    return newCourse;
+  };
+
+  const saveQuiz = async (quiz: Quiz) => {
+    await putRecord('quizzes', quiz);
+    setQuizzes((prev) => {
+      const exists = prev.some((q) => q.id === quiz.id);
+      return exists ? prev.map((q) => (q.id === quiz.id ? quiz : q)) : [quiz, ...prev];
+    });
+  };
+
+  const deleteQuiz = async (quizId: string) => {
+    await deleteRecord('quizzes', quizId);
+    setQuizzes((prev) => prev.filter((q) => q.id !== quizId));
+  };
+
+  const saveQuizAttempt = async (attempt: QuizAttempt) => {
+    await putRecord('quizAttempts', attempt);
+    setQuizAttempts((prev) => {
+      const exists = prev.some((a) => a.id === attempt.id);
+      const next = exists ? prev.map((a) => (a.id === attempt.id ? attempt : a)) : [attempt, ...prev];
+      return next.sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
+    });
+  };
+
+  const saveFlashcard = async (card: Flashcard) => {
+    await putRecord('flashcards', card);
+    setFlashcards((prev) => {
+      const exists = prev.some((f) => f.id === card.id);
+      return exists ? prev.map((f) => (f.id === card.id ? card : f)) : [card, ...prev];
+    });
+  };
+
+  const deleteFlashcard = async (cardId: string) => {
+    await deleteRecord('flashcards', cardId);
+    setFlashcards((prev) => prev.filter((f) => f.id !== cardId));
+  };
+
+  const saveNote = async (note: StudyNote) => {
+    const updated = { ...note, updatedAt: new Date().toISOString() };
+    await putRecord('notes', updated);
+    setNotes((prev) => {
+      const exists = prev.some((n) => n.id === updated.id);
+      const next = exists ? prev.map((n) => (n.id === updated.id ? updated : n)) : [updated, ...prev];
+      return next.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    });
+  };
+
+  const deleteNote = async (noteId: string) => {
+    await deleteRecord('notes', noteId);
+    setNotes((prev) => prev.filter((n) => n.id !== noteId));
+  };
+
+  const saveStudySession = async (s: StudySession) => {
+    await putRecord('studySessions', s);
+    setStudySessions((prev) => {
+      const exists = prev.some((x) => x.id === s.id);
+      const next = exists ? prev.map((x) => (x.id === s.id ? s : x)) : [...prev, s];
+      return next.sort((a, b) => `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`));
+    });
+  };
+
+  const deleteStudySession = async (sessionId: string) => {
+    await deleteRecord('studySessions', sessionId);
+    setStudySessions((prev) => prev.filter((s) => s.id !== sessionId));
+  };
+
+  const saveGlossaryEntry = async (entry: GlossaryEntry) => {
+    await putRecord('glossary', entry);
+    setGlossary((prev) => {
+      const exists = prev.some((g) => g.id === entry.id);
+      const next = exists ? prev.map((g) => (g.id === entry.id ? entry : g)) : [...prev, entry];
+      return next.sort((a, b) => a.term.localeCompare(b.term));
+    });
+  };
+
+  const deleteGlossaryEntry = async (entryId: string) => {
+    await deleteRecord('glossary', entryId);
+    setGlossary((prev) => prev.filter((g) => g.id !== entryId));
+  };
+
+  const logStudyMinutes = async (params: {
+    minutes: number;
+    topic: string;
+    courseId?: string;
+    activityType: StudyLog['activityType'];
+  }) => {
+    if (!currentUser || params.minutes <= 0) return;
+    const entry: StudyLog = {
+      id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
