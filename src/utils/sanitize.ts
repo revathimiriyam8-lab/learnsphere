@@ -50,3 +50,53 @@ export function sanitizeHtml(rawHtml: string): string {
     for (const child of children) {
       if (child.nodeType === Node.ELEMENT_NODE) {
         const el = child as HTMLElement;
+        const tag = el.tagName.toUpperCase();
+
+        if (!ALLOWED_TAGS.has(tag)) {
+          if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'IFRAME' || tag === 'OBJECT' || tag === 'EMBED') {
+            el.remove();
+          } else {
+            // Unwrap disallowed formatting tags while preserving inner text/safe children
+            cleanNode(el);
+            const frag = doc.createDocumentFragment();
+            while (el.firstChild) {
+              frag.appendChild(el.firstChild);
+            }
+            el.replaceWith(frag);
+          }
+          continue;
+        }
+
+        // Strip all attributes except safe href on <a>
+        const attrs = Array.from(el.attributes);
+        for (const attr of attrs) {
+          const name = attr.name.toLowerCase();
+          if (tag === 'A' && name === 'href' && isSafeUrl(attr.value)) {
+            el.setAttribute('target', '_blank');
+            el.setAttribute('rel', 'noopener noreferrer');
+          } else if (tag === 'A' && (name === 'target' || name === 'rel')) {
+            // handled above
+          } else {
+            el.removeAttribute(attr.name);
+          }
+        }
+
+        cleanNode(el);
+      } else if (child.nodeType === Node.COMMENT_NODE) {
+        child.remove();
+      }
+    }
+  }
+
+  cleanNode(doc.body);
+  return doc.body.innerHTML;
+}
+
+export function stripHtml(html: string): string {
+  if (!html) return '';
+  if (typeof DOMParser === 'undefined') {
+    return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+}
