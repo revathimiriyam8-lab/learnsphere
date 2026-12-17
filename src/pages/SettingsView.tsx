@@ -299,3 +299,102 @@ export const SettingsView: React.FC = () => {
                 Cancel
               </button>
             </div>
+          )}
+        </div>
+
+        {backupStatus && (
+          <p
+            className={`text-xs font-medium border p-3 rounded-lg ${
+              backupStatus.ok
+                ? 'text-[#1B614A] bg-[#EEF9F4] border-[#C6E8D9]'
+                : 'text-[#A43F21] bg-[#FFF3ED] border-[#E59C82]'
+            }`}
+          >
+            {backupStatus.msg}
+          </p>
+        )}
+      </section>
+
+      {/* Password & Local Auth Info */}
+      <div className="grid md:grid-cols-2 gap-6">
+        <form onSubmit={handlePasswordChange} className="bg-white border border-[#E5DDD0] rounded-2xl p-6 space-y-3">
+          <div className="flex items-center gap-2">
+            <Shield className="w-4 h-4 text-[#237A5D]" />
+            <h2 className="font-display text-base font-bold text-[#172B24]">Update Local Password</h2>
+          </div>
+          {!currentUser?.isDemo && (
+            <input
+              type="password"
+              required
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              placeholder="Current password"
+              className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs"
+            />
+          )}
+          <input
+            type="password"
+            required
+            minLength={8}
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            placeholder="New password (min 8 chars)"
+            className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs"
+          />
+          {pwStatus && (
+            <p className={`text-xs ${pwStatus.ok ? 'text-[#237A5D]' : 'text-[#A43F21]'}`}>{pwStatus.msg}</p>
+          )}
+          <button
+            type="submit"
+            className="px-4 py-2 rounded-lg bg-[#172B24] text-white text-xs font-semibold cursor-pointer"
+          >
+            Update Password
+          </button>
+        </form>
+
+        <div className="bg-[#EEF9F4] border border-[#C6E8D9] rounded-2xl p-6 flex flex-col justify-between space-y-4">
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <Info className="w-4 h-4 text-[#237A5D]" />
+              <h2 className="font-display text-base font-bold text-[#172B24]">Local Account Limitations</h2>
+            </div>
+            <p className="text-xs text-[#2B4038] leading-relaxed">
+              This profile is stored exclusively in this browser’s LocalStorage and IndexedDB. Clearing browser
+              site data removes all local records unless you export a backup file first.
+            </p>
+          </div>
+
+          <div className="pt-3 border-t border-[#C6E8D9]">
+            {!confirmDelete ? (
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(true)}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A43F21] hover:underline cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Delete Local Account & Workspace Data
+              </button>
+            ) : (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={deleteAccount}
+                  className="px-3 py-1.5 rounded-lg bg-[#C8522E] text-white text-xs font-semibold cursor-pointer"
+                >
+                  Confirm Permanent Delete
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  className="px-2 py-1.5 text-xs text-[#4D625A] cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
