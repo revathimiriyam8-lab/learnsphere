@@ -445,3 +445,152 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onLaun
                       <div className="my-6">
                         <p className="font-display text-xl font-semibold text-[#172B24] leading-snug">
                           {cardFlipped
+                            ? 'SE = σ / √n. Because sample size sits inside a square root in the denominator, quadrupling n cuts standard error in half.'
+                            : 'How does increasing sample size (n) affect the Standard Error of the sample mean?'}
+                        </p>
+                      </div>
+                      <p className="text-xs font-medium text-[#237A5D]">
+                        Click card to flip between question and explanation
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-5 space-y-4">
+                    <h3 className="font-display text-xl font-semibold text-[#172B24]">
+                      Test the SM-2 Interval Calculator
+                    </h3>
+                    <p className="text-sm text-[#4D625A] leading-relaxed">
+                      Rate how accurately you recalled the concept. LearnSphere computes your next optimal review
+                      day automatically.
+                    </p>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => handleRateDemoCard('again')}
+                        className="px-3 py-2.5 text-left rounded-lg border border-[#E5DDD0] hover:bg-[#FFF3ED] transition-colors cursor-pointer"
+                      >
+                        <span className="block text-sm font-semibold text-[#A43F21]">Again</span>
+                        <span className="font-mono text-xs text-[#4D625A] tabular-nums">
+                          {intervalPreviews.again}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRateDemoCard('hard')}
+                        className="px-3 py-2.5 text-left rounded-lg border border-[#E5DDD0] hover:bg-[#F5EFE4] transition-colors cursor-pointer"
+                      >
+                        <span className="block text-sm font-semibold text-[#172B24]">Hard</span>
+                        <span className="font-mono text-xs text-[#4D625A] tabular-nums">
+                          {intervalPreviews.hard}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRateDemoCard('good')}
+                        className="px-3 py-2.5 text-left rounded-lg border border-[#BFE6D6] bg-[#EEF9F4] hover:bg-[#DCF2E9] transition-colors cursor-pointer"
+                      >
+                        <span className="block text-sm font-semibold text-[#1B614A]">Good</span>
+                        <span className="font-mono text-xs text-[#237A5D] tabular-nums">
+                          {intervalPreviews.good}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRateDemoCard('easy')}
+                        className="px-3 py-2.5 text-left rounded-lg border border-[#E5DDD0] hover:bg-[#EEF9F4] transition-colors cursor-pointer"
+                      >
+                        <span className="block text-sm font-semibold text-[#237A5D]">Easy</span>
+                        <span className="font-mono text-xs text-[#4D625A] tabular-nums">
+                          {intervalPreviews.easy}
+                        </span>
+                      </button>
+                    </div>
+                    {lastRated && (
+                      <div className="p-3 rounded-lg bg-[#EEF9F4] border border-[#C6E8D9] text-sm text-[#1B4A3A] flex items-center justify-between">
+                        <span>{lastRated}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDemoCardState({ intervalDays: 1, easeFactor: 2.5, repetitions: 1 });
+                            setLastRated(null);
+                          }}
+                          className="text-xs font-semibold text-[#237A5D] inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" /> Reset
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {demoTab === 'quiz' && (
+                <div className="grid lg:grid-cols-12 gap-8 items-start">
+                  <div className="lg:col-span-7 space-y-6">
+                    <div>
+                      <p className="text-xs font-medium text-[#4D625A] mb-2">
+                        Question 1 of 2 · Multiple Choice
+                      </p>
+                      <p className="font-semibold text-[#172B24] mb-3">
+                        Which browser API supports storing large uploaded video files asynchronously as binary Blobs?
+                      </p>
+                      <div className="grid sm:grid-cols-2 gap-2.5">
+                        {['LocalStorage', 'IndexedDB', 'SessionStorage', 'Document.cookie'].map((opt) => (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => {
+                              setQuizChoice(opt);
+                              setQuizSubmitted(false);
+                            }}
+                            className={`px-4 py-2.5 rounded-lg border text-sm text-left font-medium transition-colors cursor-pointer ${
+                              quizChoice === opt
+                                ? 'bg-[#EEF9F4] border-[#237A5D] text-[#172B24]'
+                                : 'border-[#E5DDD0] text-[#4D625A] hover:border-[#237A5D]/50'
+                            }`}
+                          >
+                            {opt}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <p className="text-xs font-medium text-[#4D625A] mb-2">
+                        Question 2 of 2 · Fill in the Blank
+                      </p>
+                      <label htmlFor="demo-blank" className="block font-semibold text-[#172B24] mb-2">
+                        In Bayes’ Rule, P(A) before observing evidence B is called the ____ probability.
+                      </label>
+                      <input
+                        id="demo-blank"
+                        type="text"
+                        value={quizBlank}
+                        onChange={(e) => {
+                          setQuizBlank(e.target.value);
+                          setQuizSubmitted(false);
+                        }}
+                        placeholder="Type one word (e.g. prior)"
+                        className="w-full max-w-sm px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm text-[#172B24]"
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setQuizSubmitted(true)}
+                      className="px-5 py-2.5 rounded-lg bg-[#237A5D] hover:bg-[#1B614A] text-white text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                      Grade Sample Questions
+                    </button>
+                  </div>
+
+                  <div className="lg:col-span-5 bg-[#FBF7F0] border border-[#E5DDD0] rounded-xl p-5">
+                    <h3 className="font-display text-lg font-semibold text-[#172B24] mb-2">
+                      Instant Grading & Explanations
+                    </h3>
+                    {!quizSubmitted ? (
+                      <p className="text-sm text-[#4D625A] leading-relaxed">
+                        Select an answer for Question 1 and type your response for Question 2, then click
+                        <span className="font-semibold text-[#172B24]"> Grade Sample Questions</span> to inspect
+                        immediate scoring and rationales.
+                      </p>
