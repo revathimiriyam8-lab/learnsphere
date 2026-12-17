@@ -535,3 +535,182 @@ export const AssessmentsView: React.FC<AssessmentsViewProps> = ({
             >
               Back to Assessments
             </button>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          {reviewAttempt.answers.map((ans, idx) => {
+            const q = linkedQuiz?.questions.find((x) => x.id === ans.questionId);
+            const draft = gradeDrafts[ans.questionId] || {
+              points: ans.pointsEarned,
+              feedback: ans.manualFeedback || '',
+            };
+            return (
+              <div key={ans.questionId} className="bg-white border border-[#E5DDD0] rounded-2xl p-5 space-y-3">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-[#4D625A]">
+                    Question {idx + 1} · {q?.type === 'short_answer' ? 'Short Answer' : 'Objective'}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 font-mono font-semibold tabular-nums">
+                    {!ans.evaluated ? (
+                      <>
+                        <AlertCircle className="w-4 h-4 text-[#C8522E]" />
+                        Needs Evaluation (0/{ans.maxPoints})
+                      </>
+                    ) : ans.isCorrect ? (
+                      <>
+                        <CheckCircle2 className="w-4 h-4 text-[#237A5D]" />
+                        {ans.pointsEarned}/{ans.maxPoints} pts
+                      </>
+                    ) : (
+                      <>
+                        <XCircle className="w-4 h-4 text-[#A43F21]" />
+                        {ans.pointsEarned}/{ans.maxPoints} pts
+                      </>
+                    )}
+                  </span>
+                </div>
+
+                <p className="font-semibold text-[#172B24]">{q?.prompt || 'Question'}</p>
+
+                <div className="grid sm:grid-cols-2 gap-3 text-xs">
+                  <div className="p-3 rounded-xl bg-[#FBF7F0] border border-[#E5DDD0]">
+                    <p className="font-semibold text-[#4D625A] mb-1">Your Response</p>
+                    <p className="text-[#172B24]">{ans.userAnswer || '(No response entered)'}</p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-[#EEF9F4] border border-[#C6E8D9]">
+                    <p className="font-semibold text-[#1B614A] mb-1">Reference Answer</p>
+                    <p className="text-[#172B24]">{q?.correctAnswer || '—'}</p>
+                  </div>
+                </div>
+
+                {q?.explanation && (
+                  <p className="text-xs text-[#4D625A] bg-[#F5EFE4] p-3 rounded-lg">
+                    <strong className="text-[#172B24]">Explanation:</strong> {q.explanation}
+                  </p>
+                )}
+
+                {q?.type === 'short_answer' && (
+                  <div className="p-4 rounded-xl bg-[#FFF3ED] border border-[#F5CBB9] space-y-3">
+                    <div className="text-xs text-[#172B24]">
+                      <p className="font-semibold text-[#A43F21] mb-1">Manual Evaluation Rubric</p>
+                      <p>{q.rubric || 'Evaluate accuracy, clarity, and completeness.'}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <label className="text-xs font-semibold text-[#172B24]">
+                        Award Points (0 – {ans.maxPoints}):
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={ans.maxPoints}
+                        value={draft.points}
+                        onChange={(e) =>
+                          setGradeDrafts((prev) => ({
+                            ...prev,
+                            [ans.questionId]: { ...draft, points: Number(e.target.value) },
+                          }))
+                        }
+                        className="w-20 px-2.5 py-1 rounded-md border border-[#E5DDD0] bg-white font-mono text-xs tabular-nums"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Self-evaluation note..."
+                        value={draft.feedback}
+                        onChange={(e) =>
+                          setGradeDrafts((prev) => ({
+                            ...prev,
+                            [ans.questionId]: { ...draft, feedback: e.target.value },
+                          }))
+                        }
+                        className="flex-1 min-w-[200px] px-3 py-1 rounded-md border border-[#E5DDD0] bg-white text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleManualGrade(ans.questionId)}
+                        className="px-3 py-1.5 rounded-md bg-[#237A5D] text-white text-xs font-semibold cursor-pointer"
+                      >
+                        {gradeSavedId === ans.questionId ? 'Saved' : 'Save Grade'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  // ---------- Quiz Builder View ----------
+  if (viewMode === 'builder' && editingQuiz) {
+    const updateQuestion = (qId: string, patch: Partial<Question>) => {
+      setEditingQuiz((prev) =>
+        prev
+          ? {
+              ...prev,
+              questions: prev.questions.map((q) => (q.id === qId ? { ...q, ...patch } : q)),
+            }
+          : prev
+      );
+    };
+
+    const addQuestion = (type: QuestionType) => {
+      const q: Question = {
+        id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+        type,
+        prompt: '',
+        options:
+          type === 'mcq'
+            ? ['Option A', 'Option B', 'Option C', 'Option D']
+            : type === 'true_false'
+            ? ['True', 'False']
+            : undefined,
+        correctAnswer: type === 'true_false' ? 'True' : type === 'mcq' ? 'Option A' : '',
+        acceptedAnswers: type === 'fill_blank' ? [] : undefined,
+        rubric: type === 'short_answer' ? 'Key concepts required for full points.' : undefined,
+        explanation: '',
+        points: 2,
+      };
+      setEditingQuiz((prev) => (prev ? { ...prev, questions: [...prev.questions, q] } : prev));
+    };
+
+    return (
+      <div className="space-y-6 max-w-4xl mx-auto">
+        <div className="flex items-center justify-between gap-4">
+          <h1 className="font-display text-2xl font-bold text-[#172B24]">Assessment Builder</h1>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setEditingQuiz(null);
+                setViewMode('hub');
+              }}
+              className="px-4 py-2 rounded-lg border border-[#E5DDD0] bg-white text-xs font-semibold cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleSaveQuizValidated}
+              className="px-4 py-2 rounded-lg bg-[#237A5D] text-white text-xs font-semibold cursor-pointer"
+            >
+              Save Assessment
+            </button>
+          </div>
+        </div>
+
+        {builderError && (
+          <div role="alert" className="p-3.5 rounded-xl bg-[#FFF3ED] border border-[#E59C82] text-xs font-semibold text-[#A43F21]">
+            {builderError}
+          </div>
+        )}
+
+        <div className="bg-white border border-[#E5DDD0] rounded-2xl p-6 space-y-4">
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#4D625A] mb-1">Quiz Title</label>
+              <input
+                type="text"
+                value={editingQuiz.title}
