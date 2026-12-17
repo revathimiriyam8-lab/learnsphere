@@ -90,3 +90,93 @@ function LearnSphereRouter() {
           <p className="text-xs text-[#4D625A]">Loading local learning workspace...</p>
         </div>
       </div>
+    );
+  }
+
+  if (!session) {
+    if (publicView === 'login' || publicView === 'register') {
+      return (
+        <AuthPage
+          initialMode={publicView}
+          redirectNotice={sessionExpiredNotice || redirectNotice}
+          onBackLanding={() => {
+            clearSessionExpiredNotice();
+            setRedirectNotice('');
+            setPublicView('landing');
+            window.location.hash = '';
+          }}
+        />
+      );
+    }
+
+    return (
+      <LandingPage
+        onNavigateAuth={(mode) => {
+          clearSessionExpiredNotice();
+          setRedirectNotice('');
+          setPublicView(mode);
+          window.location.hash = `#${mode}`;
+        }}
+        onLaunchDemo={async () => {
+          clearSessionExpiredNotice();
+          await loginDemo();
+          navigateTab('dashboard');
+        }}
+      />
+    );
+  }
+
+  return (
+    <AppShell activeTab={activeTab} onSelectTab={navigateTab}>
+      {dataLoading ? (
+        <div className="py-16 text-center text-sm text-[#4D625A]">
+          Synchronizing local IndexedDB curriculum...
+        </div>
+      ) : (
+        <>
+          {activeTab === 'dashboard' && (
+            <DashboardHome
+              onOpenCourse={(courseId, lessonId) => {
+                setDeepCourseId(courseId);
+                setDeepLessonId(lessonId || null);
+                navigateTab('courses');
+              }}
+              onNavigateTab={navigateTab}
+            />
+          )}
+          {activeTab === 'courses' && (
+            <CoursesView
+              initialCourseId={deepCourseId}
+              initialLessonId={deepLessonId}
+              onClearInitialSelection={() => {
+                setDeepCourseId(null);
+                setDeepLessonId(null);
+              }}
+              onStartCourseQuiz={(quizId) => {
+                setDeepQuizId(quizId);
+                navigateTab('assessments');
+              }}
+            />
+          )}
+          {activeTab === 'assessments' && (
+            <AssessmentsView
+              initialQuizId={deepQuizId}
+              onClearInitialQuiz={() => setDeepQuizId(null)}
+            />
+          )}
+          {activeTab === 'tools' && <StudyToolsView />}
+          {activeTab === 'analytics' && <AnalyticsView />}
+          {activeTab === 'settings' && <SettingsView />}
+        </>
+      )}
+    </AppShell>
+  );
+}
+
+export default function App() {
+  return (
+    <LearnSphereProvider>
+      <LearnSphereRouter />
+    </LearnSphereProvider>
+  );
+}
