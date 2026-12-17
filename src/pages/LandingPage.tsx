@@ -594,3 +594,152 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onLaun
                         <span className="font-semibold text-[#172B24]"> Grade Sample Questions</span> to inspect
                         immediate scoring and rationales.
                       </p>
+                    ) : (
+                      <div className="space-y-3 text-sm">
+                        <div className="p-3 rounded-lg bg-white border border-[#E5DDD0]">
+                          <p className="font-semibold text-[#172B24]">
+                            Score:{' '}
+                            <span className="font-mono tabular-nums">
+                              {(quizChoice === 'IndexedDB' ? 1 : 0) +
+                                (quizBlank.trim().toLowerCase() === 'prior' ? 1 : 0)}{' '}
+                              / 2
+                            </span>
+                          </p>
+                        </div>
+                        <div className="p-3 rounded-lg bg-white border border-[#E5DDD0]">
+                          <p className="font-semibold text-[#172B24]">
+                            Q1: {quizChoice === 'IndexedDB' ? 'Correct' : 'Incorrect (Answer: IndexedDB)'}
+                          </p>
+                          <p className="text-xs text-[#4D625A] mt-1">
+                            IndexedDB stores structured records and binary Blobs asynchronously without blocking UI threads.
+                          </p>
+                        </div>
+                        <div className="p-3 rounded-lg bg-white border border-[#E5DDD0]">
+                          <p className="font-semibold text-[#172B24]">
+                            Q2:{' '}
+                            {quizBlank.trim().toLowerCase() === 'prior'
+                              ? 'Correct'
+                              : 'Incorrect (Answer: prior)'}
+                          </p>
+                          <p className="text-xs text-[#4D625A] mt-1">
+                            P(A) is the prior probability before evidence B updates it to the posterior P(A|B).
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {demoTab === 'retention' && (
+                <div className="grid lg:grid-cols-12 gap-8 items-center">
+                  <div className="lg:col-span-7">
+                    <div className="bg-[#FBF7F0] border border-[#E5DDD0] rounded-xl p-4">
+                      <div className="flex items-center justify-between text-xs font-medium text-[#4D625A] mb-2">
+                        <span>30-Day Memory Retention Model</span>
+                        <div className="flex items-center gap-4">
+                          <span className="text-[#237A5D] font-semibold">Spaced Reviews</span>
+                          <span className="text-[#C8522E] font-semibold">Single Cram Session</span>
+                        </div>
+                      </div>
+                      <svg viewBox="0 0 440 200" className="w-full h-auto" role="img" aria-label="Memory retention curve">
+                        <line x1="40" y1="30" x2="40" y2="170" stroke="#D5CBBC" strokeWidth="1.5" />
+                        <line x1="40" y1="170" x2="420" y2="170" stroke="#D5CBBC" strokeWidth="1.5" />
+                        <text x="10" y="36" fontSize="10" fill="#576E65">100%</text>
+                        <text x="15" y="103" fontSize="10" fill="#576E65">50%</text>
+                        <text x="20" y="172" fontSize="10" fill="#576E65">0%</text>
+                        <text x="40" y="188" fontSize="10" fill="#576E65">Day 0</text>
+                        <text x="220" y="188" fontSize="10" fill="#576E65">Day 15</text>
+                        <text x="392" y="188" fontSize="10" fill="#576E65">Day 30</text>
+
+                        <polyline
+                          fill="none"
+                          stroke="#C8522E"
+                          strokeWidth="2"
+                          strokeDasharray="4 4"
+                          points={cramPoints}
+                        />
+                        <polyline
+                          fill="none"
+                          stroke="#237A5D"
+                          strokeWidth="3"
+                          points={curvePoints}
+                        />
+                        <circle
+                          cx={40 + (daysElapsed / 30) * 380}
+                          cy={170 - (retentionPercent / 100) * 140}
+                          r="5"
+                          fill="#237A5D"
+                        />
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-5 space-y-5">
+                    <div>
+                      <div className="flex justify-between text-sm font-medium text-[#172B24] mb-1.5">
+                        <label htmlFor="demo-reviews">Completed Spaced Reviews</label>
+                        <span className="font-mono tabular-nums text-[#237A5D]">{reviewsCount} reviews</span>
+                      </div>
+                      <input
+                        id="demo-reviews"
+                        type="range"
+                        min={0}
+                        max={5}
+                        value={reviewsCount}
+                        onChange={(e) => setReviewsCount(Number(e.target.value))}
+                        className="w-full accent-[#237A5D]"
+                      />
+                    </div>
+                    <div>
+                      <div className="flex justify-between text-sm font-medium text-[#172B24] mb-1.5">
+                        <label htmlFor="demo-days">Days Since Initial Study</label>
+                        <span className="font-mono tabular-nums text-[#172B24]">{daysElapsed} days</span>
+                      </div>
+                      <input
+                        id="demo-days"
+                        type="range"
+                        min={1}
+                        max={30}
+                        value={daysElapsed}
+                        onChange={(e) => setDaysElapsed(Number(e.target.value))}
+                        className="w-full accent-[#C8522E]"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 pt-2">
+                      <div className="p-3.5 rounded-xl bg-[#EEF9F4] border border-[#C6E8D9]">
+                        <p className="text-xs text-[#4D625A]">With Spaced Reviews</p>
+                        <p className="font-mono text-2xl font-semibold text-[#237A5D] tabular-nums mt-0.5">
+                          {retentionPercent}%
+                        </p>
+                      </div>
+                      <div className="p-3.5 rounded-xl bg-[#FFF3ED] border border-[#F5CBB9]">
+                        <p className="text-xs text-[#4D625A]">Single Cramming Session</p>
+                        <p className="font-mono text-2xl font-semibold text-[#C8522E] tabular-nums mt-0.5">
+                          {cramRetention}%
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Learning Categories & Course Previews */}
+        <section id="courses" className="max-w-7xl mx-auto px-6 py-16 lg:py-20">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <p className="text-sm font-medium text-[#237A5D] mb-2">Curriculum Catalog</p>
+              <h2 className="font-display text-3xl font-bold text-[#172B24]">
+                Explore starter courses or author your own
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F5EFE4] border border-[#E5DDD0] rounded-lg">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
