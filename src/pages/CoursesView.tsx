@@ -820,3 +820,208 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                       className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-white text-xs"
                     />
                     <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setNoteOpen(false)}
+                        className="px-3 py-1.5 text-xs text-[#4D625A] cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        className="px-3 py-1.5 rounded-lg bg-[#237A5D] text-white text-xs font-semibold cursor-pointer"
+                      >
+                        Save Note
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {/* Sanitized Rich-Text Lesson Content */}
+                <div
+                  className="lesson-prose"
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(activeEntry.lesson.contentHtml) }}
+                />
+
+                {/* Local Video & Image Attachments */}
+                {lessonAttachments.length > 0 && (
+                  <div className="space-y-4 pt-4 border-t border-[#E5DDD0]">
+                    <h3 className="font-display text-base font-bold text-[#172B24]">
+                      Attached Local Media
+                    </h3>
+                    <div className="grid gap-4">
+                      {lessonAttachments.map((att) => (
+                        <AttachmentViewer key={att.id} attachment={att} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Lesson Pagination */}
+                <div className="pt-5 border-t border-[#E5DDD0] flex items-center justify-between gap-4">
+                  <button
+                    type="button"
+                    disabled={activeIndex <= 0}
+                    onClick={() =>
+                      activeIndex > 0 && setSelectedLessonId(flatLessons[activeIndex - 1].lesson.id)
+                    }
+                    className="px-4 py-2 rounded-lg border border-[#E5DDD0] text-xs font-semibold text-[#172B24] disabled:opacity-40 cursor-pointer"
+                  >
+                    Previous Lesson
+                  </button>
+                  <button
+                    type="button"
+                    disabled={activeIndex < 0 || activeIndex >= flatLessons.length - 1}
+                    onClick={() =>
+                      activeIndex < flatLessons.length - 1 &&
+                      setSelectedLessonId(flatLessons[activeIndex + 1].lesson.id)
+                    }
+                    className="px-4 py-2 rounded-lg bg-[#237A5D] text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                  >
+                    Next Lesson
+                  </button>
+                </div>
+              </>
+            ) : (
+              /* Edit Lesson Mode */
+              <div className="space-y-5">
+                <div className="grid sm:grid-cols-3 gap-4">
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#4D625A] mb-1">Lesson Title</label>
+                    <input
+                      type="text"
+                      value={activeEntry.lesson.title}
+                      onChange={(e) =>
+                        updateActiveCourse((c) => ({
+                          ...c,
+                          modules: c.modules.map((m) =>
+                            m.id !== activeEntry.module.id
+                              ? m
+                              : {
+                                  ...m,
+                                  lessons: m.lessons.map((l) =>
+                                    l.id !== activeEntry.lesson.id ? l : { ...l, title: e.target.value }
+                                  ),
+                                }
+                          ),
+                        }))
+                      }
+                      className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#4D625A] mb-1">Duration (min)</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={240}
+                      value={activeEntry.lesson.durationMinutes}
+                      onChange={(e) =>
+                        updateActiveCourse((c) => ({
+                          ...c,
+                          modules: c.modules.map((m) =>
+                            m.id !== activeEntry.module.id
+                              ? m
+                              : {
+                                  ...m,
+                                  lessons: m.lessons.map((l) =>
+                                    l.id !== activeEntry.lesson.id
+                                      ? l
+                                      : { ...l, durationMinutes: Math.max(1, Number(e.target.value)) }
+                                  ),
+                                }
+                          ),
+                        }))
+                      }
+                      className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm font-mono tabular-nums"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#4D625A] mb-1.5">
+                    Rich Text Lesson Content
+                  </label>
+                  <RichTextEditor
+                    editorKey={activeEntry.lesson.id}
+                    value={activeEntry.lesson.contentHtml}
+                    onChange={(html) =>
+                      updateActiveCourse((c) => ({
+                        ...c,
+                        modules: c.modules.map((m) =>
+                          m.id !== activeEntry.module.id
+                            ? m
+                            : {
+                                ...m,
+                                lessons: m.lessons.map((l) =>
+                                  l.id !== activeEntry.lesson.id ? l : { ...l, contentHtml: html }
+                                ),
+                              }
+                        ),
+                      }))
+                    }
+                  />
+                </div>
+
+                {/* Local Video & Image Attachments Uploader */}
+                <div className="pt-3 border-t border-[#E5DDD0] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-semibold text-[#172B24]">
+                        Local Video & Image Attachments
+                      </p>
+                      <p className="text-xs text-[#4D625A]">
+                        Upload MP4/WebM videos or PNG/JPG images (up to 50 MB) from your computer into IndexedDB.
+                      </p>
+                    </div>
+                    <input
+                      ref={mediaInputRef}
+                      type="file"
+                      accept="video/*,image/*"
+                      onChange={handleAttachLocalMedia}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => mediaInputRef.current?.click()}
+                      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#FFE9DE] hover:bg-[#FAD7C5] border border-[#F5B89E] text-xs font-semibold text-[#172B24] cursor-pointer"
+                    >
+                      <Film className="w-3.5 h-3.5 text-[#C8522E]" />
+                      <ImageIcon className="w-3.5 h-3.5 text-[#C8522E]" />
+                      Attach Local File
+                    </button>
+                  </div>
+
+                  {lessonAttachments.length > 0 && (
+                    <div className="grid gap-3">
+                      {lessonAttachments.map((att) => (
+                        <AttachmentViewer
+                          key={att.id}
+                          attachment={att}
+                          canRemove
+                          onRemove={() =>
+                            updateActiveCourse((c) => ({
+                              ...c,
+                              modules: c.modules.map((m) =>
+                                m.id !== activeEntry.module.id
+                                  ? m
+                                  : {
+                                      ...m,
+                                      lessons: m.lessons.map((l) =>
+                                        l.id !== activeEntry.lesson.id
+                                          ? l
+                                          : {
+                                              ...l,
+                                              attachmentIds: l.attachmentIds.filter((x) => x !== att.id),
+                                            }
+                                      ),
+                                    }
+                              ),
+                            }))
+                          }
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+
