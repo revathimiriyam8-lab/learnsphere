@@ -364,3 +364,124 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({ onOpenCourse, onNa
               ))}
             </div>
           )}
+        </div>
+
+        <div className="bg-white border border-[#E5DDD0] rounded-2xl p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <ClipboardCheck className="w-4 h-4 text-[#C8522E]" />
+              <h2 className="font-display text-lg font-bold text-[#172B24]">Recent Quizzes</h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigateTab('assessments')}
+              className="text-xs font-semibold text-[#237A5D] cursor-pointer"
+            >
+              View Assessments
+            </button>
+          </div>
+
+          {recentAttempts.length === 0 ? (
+            <p className="text-sm text-[#4D625A]">No completed quizzes yet. Try an assessment to track scores.</p>
+          ) : (
+            <div className="divide-y divide-[#F0EAE0]">
+              {recentAttempts.map((att) => (
+                <div key={att.id} className="py-3 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[#172B24] truncate">{att.quizTitle}</p>
+                    <p className="text-xs text-[#4D625A] mt-0.5">
+                      {att.topic} · {new Date(att.submittedAt).toLocaleDateString()}
+                      {att.needsManualReview ? ' · Manual review pending' : ''}
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="font-mono text-sm font-bold text-[#172B24] tabular-nums">
+                      {att.percentage}%
+                    </p>
+                    <p className={`text-xs font-medium ${att.passed ? 'text-[#237A5D]' : 'text-[#C8522E]'}`}>
+                      {att.passed ? 'Passed' : 'Review'}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Personal Learning Goals & Achievements */}
+      <section className="grid lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-4 bg-white border border-[#E5DDD0] rounded-2xl p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <Target className="w-4 h-4 text-[#237A5D]" />
+            <h2 className="font-display text-lg font-bold text-[#172B24]">Personal Learning Goals</h2>
+          </div>
+
+          <div>
+            <div className="flex justify-between text-xs font-medium text-[#172B24] mb-1">
+              <span>Daily Study Target</span>
+              <span className="font-mono tabular-nums">
+                {todayMinutes} / {dailyGoal} min
+              </span>
+            </div>
+            <div className="h-2 rounded-full bg-[#F5EFE4] overflow-hidden">
+              <div className="h-full bg-[#237A5D]" style={{ width: `${dailyPct}%` }} />
+            </div>
+          </div>
+
+          <div>
+            <div className="flex justify-between text-xs font-medium text-[#172B24] mb-1">
+              <span>Weekly Assessments</span>
+              <span className="font-mono tabular-nums">
+                {weeklyQuizzesCount} / {weeklyQuizGoal} quizzes
+              </span>
+            </div>
+            <div className="h-2 rounded-full bg-[#F5EFE4] overflow-hidden">
+              <div
+                className="h-full bg-[#C8522E]"
+                style={{ width: `${Math.min(100, Math.round((weeklyQuizzesCount / weeklyQuizGoal) * 100))}%` }}
+              />
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigateTab('settings')}
+            className="text-xs font-semibold text-[#237A5D] hover:underline cursor-pointer"
+          >
+            Adjust goals in Profile Settings
+          </button>
+        </div>
+
+        <div className="lg:col-span-8 bg-white border border-[#E5DDD0] rounded-2xl p-6">
+          <div className="flex items-center gap-2 mb-4">
+            <Award className="w-4 h-4 text-[#C8522E]" />
+            <h2 className="font-display text-lg font-bold text-[#172B24]">Achievements</h2>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {achievements.map((ach) => (
+              <div
+                key={ach.id}
+                className={`p-3.5 rounded-xl border ${
+                  ach.earned
+                    ? 'bg-[#EEF9F4] border-[#C6E8D9]'
+                    : 'bg-[#FBF7F0] border-[#E5DDD0] opacity-80'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <p className="text-sm font-semibold text-[#172B24]">{ach.title}</p>
+                  {ach.earned && <CheckCircle2 className="w-4 h-4 text-[#237A5D] shrink-0" />}
+                </div>
+                <p className="text-xs text-[#4D625A] mb-2">{ach.description}</p>
+                <p className="font-mono text-xs font-medium text-[#237A5D] tabular-nums">
+                  {ach.progressLabel}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};
