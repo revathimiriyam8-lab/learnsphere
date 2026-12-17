@@ -714,3 +714,182 @@ export const AssessmentsView: React.FC<AssessmentsViewProps> = ({
               <input
                 type="text"
                 value={editingQuiz.title}
+                onChange={(e) => setEditingQuiz({ ...editingQuiz, title: e.target.value })}
+                className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#4D625A] mb-1">Linked Course</label>
+              <select
+                value={editingQuiz.courseId || ''}
+                onChange={(e) => {
+                  const c = courses.find((x) => x.id === e.target.value);
+                  setEditingQuiz({
+                    ...editingQuiz,
+                    courseId: e.target.value || undefined,
+                    topic: c?.category || editingQuiz.topic,
+                  });
+                }}
+                className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+              >
+                <option value="">General / Standalone</option>
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#4D625A] mb-1">Topic Label</label>
+              <input
+                type="text"
+                value={editingQuiz.topic}
+                onChange={(e) => setEditingQuiz({ ...editingQuiz, topic: e.target.value })}
+                className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#4D625A] mb-1">Time Limit (min)</label>
+              <input
+                type="number"
+                min={1}
+                max={180}
+                value={editingQuiz.timeLimitMinutes}
+                onChange={(e) =>
+                  setEditingQuiz({ ...editingQuiz, timeLimitMinutes: Math.max(1, Number(e.target.value)) })
+                }
+                className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm font-mono tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#4D625A] mb-1">Passing Score (%)</label>
+              <input
+                type="number"
+                min={10}
+                max={100}
+                value={editingQuiz.passingScore}
+                onChange={(e) =>
+                  setEditingQuiz({
+                    ...editingQuiz,
+                    passingScore: Math.max(10, Math.min(100, Number(e.target.value))),
+                  })
+                }
+                className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm font-mono tabular-nums"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          {editingQuiz.questions.map((q, idx) => (
+            <div key={q.id} className="bg-white border border-[#E5DDD0] rounded-2xl p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[#237A5D]">
+                  Q{idx + 1} ·{' '}
+                  {q.type === 'mcq'
+                    ? 'Multiple Choice'
+                    : q.type === 'true_false'
+                    ? 'True / False'
+                    : q.type === 'fill_blank'
+                    ? 'Fill-in-the-Blank'
+                    : 'Short Answer'}
+                </span>
+                <div className="flex items-center gap-3">
+                  <label className="text-xs text-[#4D625A]">
+                    Points:{' '}
+                    <input
+                      type="number"
+                      min={1}
+                      max={20}
+                      value={q.points}
+                      onChange={(e) => updateQuestion(q.id, { points: Math.max(1, Number(e.target.value)) })}
+                      className="w-14 px-2 py-1 rounded border border-[#E5DDD0] font-mono text-xs tabular-nums"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditingQuiz({
+                        ...editingQuiz,
+                        questions: editingQuiz.questions.filter((x) => x.id !== q.id),
+                      })
+                    }
+                    className="p-1.5 text-[#A43F21] hover:bg-[#FFF3ED] rounded cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <input
+                type="text"
+                value={q.prompt}
+                onChange={(e) => updateQuestion(q.id, { prompt: e.target.value })}
+                placeholder="Enter question prompt..."
+                className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+              />
+
+              {q.type === 'mcq' && (
+                <div className="space-y-2">
+                  {(q.options || []).map((opt, oIdx) => (
+                    <div key={oIdx} className="flex items-center gap-2">
+                      <input
+                        type="radio"
+                        name={`correct_${q.id}`}
+                        checked={q.correctAnswer === opt}
+                        onChange={() => updateQuestion(q.id, { correctAnswer: opt })}
+                      />
+                      <input
+                        type="text"
+                        value={opt}
+                        onChange={(e) => {
+                          const nextOpts = [...(q.options || [])];
+                          const wasCorrect = q.correctAnswer === opt;
+                          nextOpts[oIdx] = e.target.value;
+                          updateQuestion(q.id, {
+                            options: nextOpts,
+                            correctAnswer: wasCorrect ? e.target.value : q.correctAnswer,
+                          });
+                        }}
+                        className="flex-1 px-3 py-1.5 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs"
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {q.type === 'true_false' && (
+                <div className="flex items-center gap-4 text-xs">
+                  {['True', 'False'].map((val) => (
+                    <label key={val} className="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input
+                        type="radio"
+                        name={`tf_${q.id}`}
+                        checked={q.correctAnswer === val}
+                        onChange={() => updateQuestion(q.id, { correctAnswer: val })}
+                      />
+                      <span>{val}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
+
+              {q.type === 'fill_blank' && (
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs text-[#4D625A] mb-1">Exact Answer</label>
+                    <input
+                      type="text"
+                      value={q.correctAnswer}
+                      onChange={(e) => updateQuestion(q.id, { correctAnswer: e.target.value })}
+                      className="w-full px-3 py-1.5 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-[#4D625A] mb-1">
+                      Accepted Variants (comma-separated)
+                    </label>
