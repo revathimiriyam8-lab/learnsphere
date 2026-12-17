@@ -296,3 +296,152 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onLaun
                 Self-Learning & Course Management Platform
               </p>
               <h1
+                className="font-display font-bold tracking-tight text-[#172B24] leading-[1.08] mb-5"
+                style={{ fontSize: 'clamp(2.25rem, 4vw, 3.65rem)', textWrap: 'balance' }}
+              >
+                Learn Anything. Track Everything. Grow Every Day.
+              </h1>
+              <p className="text-base sm:text-lg text-[#4D625A] leading-relaxed max-w-xl mb-8">
+                Author structured courses with rich lessons and local video attachments, test mastery with
+                timed assessments, review flashcards using SM-2 spaced repetition, and inspect your study
+                analytics—stored privately on your device.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 mb-8">
+                <button
+                  type="button"
+                  onClick={() => onNavigateAuth('register')}
+                  className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#237A5D] hover:bg-[#1B614A] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  Create Free Local Account
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDemoStart}
+                  disabled={demoLoading}
+                  className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-[#172B24] bg-[#FFE9DE] hover:bg-[#FAD7C5] border border-[#F5B89E] rounded-lg transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60"
+                >
+                  {demoLoading ? 'Preparing Demo...' : 'Launch Interactive Demo'}
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-[#4D625A]">
+                <span>100% IndexedDB & LocalStorage</span>
+                <span aria-hidden="true">·</span>
+                <span>Zero API Keys Required</span>
+                <span aria-hidden="true">·</span>
+                <span>Full JSON Backup & Export</span>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="h-full min-h-[300px] lg:min-h-[420px] rounded-2xl overflow-hidden border border-[#E5DDD0] bg-[#EEF9F4] relative">
+                <img
+                  src="/src/assets/images/hero_learnsphere_workspace_1797395802555.jpg"
+                  alt="Sunlit modern self-study desk with geometric learning curves on a tablet, mint eucalyptus, and a peach ceramic mug"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* 4-Column Metric Summary Strip below hero split */}
+          <div className="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-4 border-t border-[#E5DDD0] pt-8">
+            <div className="p-4 rounded-xl bg-white border border-[#E5DDD0]">
+              <p className="font-mono text-2xl font-semibold text-[#172B24] tabular-nums">4 Types</p>
+              <p className="text-sm text-[#4D625A] mt-1">MCQ, True/False, Fill-Blank & Rubric Essays</p>
+            </div>
+            <div className="p-4 rounded-xl bg-white border border-[#E5DDD0]">
+              <p className="font-mono text-2xl font-semibold text-[#237A5D] tabular-nums">SM-2</p>
+              <p className="text-sm text-[#4D625A] mt-1">Adaptive Spaced-Repetition Flashcards</p>
+            </div>
+            <div className="p-4 rounded-xl bg-white border border-[#E5DDD0]">
+              <p className="font-mono text-2xl font-semibold text-[#C8522E] tabular-nums">6 Tools</p>
+              <p className="text-sm text-[#4D625A] mt-1">Pomodoro, Calendar, Notes, Glossary & Drills</p>
+            </div>
+            <div className="p-4 rounded-xl bg-white border border-[#E5DDD0]">
+              <p className="font-mono text-2xl font-semibold text-[#172B24] tabular-nums">Offline</p>
+              <p className="text-sm text-[#4D625A] mt-1">Local Video/Image Blobs & Portable Packages</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Interactive Learning Demonstrations */}
+        <section id="demos" className="bg-[#F5EFE4] border-y border-[#E5DDD0] py-16">
+          <div className="max-w-7xl mx-auto px-6">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+              <div>
+                <p className="text-sm font-medium text-[#C8522E] mb-2">Interactive Learning Demonstrations</p>
+                <h2 className="font-display text-3xl font-bold text-[#172B24]">
+                  Experience the study workspace before you sign in
+                </h2>
+              </div>
+
+              <div className="inline-flex items-center gap-1 p-1 bg-white border border-[#E5DDD0] rounded-lg self-start">
+                <button
+                  type="button"
+                  onClick={() => setDemoTab('flashcard')}
+                  className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                    demoTab === 'flashcard'
+                      ? 'bg-[#237A5D] text-white'
+                      : 'text-[#4D625A] hover:text-[#172B24]'
+                  }`}
+                >
+                  Spaced Repetition
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDemoTab('quiz')}
+                  className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                    demoTab === 'quiz'
+                      ? 'bg-[#237A5D] text-white'
+                      : 'text-[#4D625A] hover:text-[#172B24]'
+                  }`}
+                >
+                  Live Assessment
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDemoTab('retention')}
+                  className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                    demoTab === 'retention'
+                      ? 'bg-[#237A5D] text-white'
+                      : 'text-[#4D625A] hover:text-[#172B24]'
+                  }`}
+                >
+                  Retention Curve
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-white border border-[#E5DDD0] rounded-2xl p-6 lg:p-8">
+              {demoTab === 'flashcard' && (
+                <div className="grid lg:grid-cols-12 gap-8 items-center">
+                  <div className="lg:col-span-7">
+                    <div
+                      onClick={() => setCardFlipped((f) => !f)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setCardFlipped((f) => !f);
+                        }
+                      }}
+                      className={`min-h-[230px] rounded-xl border p-6 flex flex-col justify-between cursor-pointer transition-colors ${
+                        cardFlipped
+                          ? 'bg-[#EEF9F4] border-[#A7DFCA]'
+                          : 'bg-[#FFF7F2] border-[#F5CBB9]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-xs font-medium text-[#4D625A]">
+                        <span>{cardFlipped ? 'Answer Side' : 'Prompt Side'}</span>
+                        <span className="font-mono tabular-nums">
+                          Repetition #{demoCardState.repetitions} · EF {demoCardState.easeFactor}
+                        </span>
+                      </div>
+                      <div className="my-6">
+                        <p className="font-display text-xl font-semibold text-[#172B24] leading-snug">
+                          {cardFlipped
