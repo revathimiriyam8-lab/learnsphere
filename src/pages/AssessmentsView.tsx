@@ -356,3 +356,182 @@ export const AssessmentsView: React.FC<AssessmentsViewProps> = ({
                           return next;
                         })
                       }
+                      className={`inline-flex items-center gap-1 font-semibold cursor-pointer ${
+                        flaggedIds.has(q.id) ? 'text-[#C8522E]' : 'text-[#4D625A]'
+                      }`}
+                    >
+                      <Flag className="w-3.5 h-3.5" />
+                      {flaggedIds.has(q.id) ? 'Flagged' : 'Flag'}
+                    </button>
+                  </div>
+                </div>
+
+                <p className="font-display text-lg font-semibold text-[#172B24] leading-snug">{q.prompt}</p>
+
+                {(q.type === 'mcq' || q.type === 'true_false') && (
+                  <div className="space-y-2.5">
+                    {(q.type === 'true_false' ? ['True', 'False'] : q.options || []).map((opt) => {
+                      const chosen = runnerAnswers[q.id] === opt;
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => setRunnerAnswers((prev) => ({ ...prev, [q.id]: opt }))}
+                          className={`w-full px-4 py-3 rounded-xl border text-left text-sm font-medium transition-colors cursor-pointer ${
+                            chosen
+                              ? 'bg-[#EEF9F4] border-[#237A5D] text-[#172B24]'
+                              : 'border-[#E5DDD0] bg-[#FBF7F0] text-[#334C43] hover:border-[#237A5D]/50'
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {q.type === 'fill_blank' && (
+                  <div>
+                    <label className="block text-xs font-semibold text-[#4D625A] mb-1.5">
+                      Your Answer
+                    </label>
+                    <input
+                      type="text"
+                      value={runnerAnswers[q.id] || ''}
+                      onChange={(e) => setRunnerAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))}
+                      placeholder="Type your exact answer..."
+                      className="w-full px-4 py-2.5 rounded-xl border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+                    />
+                  </div>
+                )}
+
+                {q.type === 'short_answer' && (
+                  <div>
+                    <label className="block text-xs font-semibold text-[#4D625A] mb-1.5">
+                      Written Response (Evaluated against rubric after submission)
+                    </label>
+                    <textarea
+                      rows={5}
+                      value={runnerAnswers[q.id] || ''}
+                      onChange={(e) => setRunnerAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))}
+                      placeholder="Write a clear explanation..."
+                      className="w-full px-4 py-2.5 rounded-xl border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+                    />
+                  </div>
+                )}
+
+                <div className="pt-4 border-t border-[#E5DDD0] flex items-center justify-between">
+                  <button
+                    type="button"
+                    disabled={currentIdx === 0}
+                    onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
+                    className="px-4 py-2 rounded-lg border border-[#E5DDD0] text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                  >
+                    Previous
+                  </button>
+                  {currentIdx < activeQuiz.questions.length - 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => setCurrentIdx((i) => i + 1)}
+                      className="px-4 py-2 rounded-lg bg-[#237A5D] text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Next Question
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={submitExam}
+                      className="px-4 py-2 rounded-lg bg-[#C8522E] text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Finish & Score
+                    </button>
+                  )}
+                </div>
+              </>
+            ) : null}
+          </div>
+
+          {/* Question Grid Navigator */}
+          <aside className="lg:col-span-4 bg-white border border-[#E5DDD0] rounded-2xl p-5 space-y-4">
+            <h2 className="font-display text-base font-bold text-[#172B24]">Question Navigator</h2>
+            <div className="grid grid-cols-5 gap-2">
+              {activeQuiz.questions.map((item, idx) => {
+                const answered = Boolean((runnerAnswers[item.id] || '').trim());
+                const flagged = flaggedIds.has(item.id);
+                const active = idx === currentIdx;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setCurrentIdx(idx)}
+                    className={`h-9 rounded-lg font-mono text-xs font-semibold border cursor-pointer tabular-nums ${
+                      active
+                        ? 'border-[#172B24] bg-[#172B24] text-white'
+                        : flagged
+                        ? 'border-[#E59C82] bg-[#FFF3ED] text-[#A43F21]'
+                        : answered
+                        ? 'border-[#C6E8D9] bg-[#EEF9F4] text-[#1B614A]'
+                        : 'border-[#E5DDD0] bg-[#FBF7F0] text-[#4D625A]'
+                    }`}
+                  >
+                    {idx + 1}
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={() => setViewMode('hub')}
+              className="w-full py-2 rounded-lg border border-[#E5DDD0] text-xs font-semibold text-[#4D625A] hover:text-[#172B24] cursor-pointer"
+            >
+              Exit Without Submitting
+            </button>
+          </aside>
+        </div>
+      </div>
+    );
+  }
+
+  // ---------- Attempt Review & Manual Short-Answer Evaluation ----------
+  if (viewMode === 'review' && reviewAttempt) {
+    const linkedQuiz = quizzes.find((q) => q.id === reviewAttempt.quizId);
+    return (
+      <div className="space-y-6 max-w-4xl mx-auto">
+        <div className="bg-white border border-[#E5DDD0] rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-medium text-[#237A5D]">Assessment Review · {reviewAttempt.topic}</p>
+            <h1 className="font-display text-2xl font-bold text-[#172B24]">{reviewAttempt.quizTitle}</h1>
+            <p className="text-xs text-[#4D625A] mt-1 font-mono tabular-nums">
+              Duration: {Math.floor(reviewAttempt.durationSeconds / 60)}m {reviewAttempt.durationSeconds % 60}s ·
+              Objective: {reviewAttempt.objectiveScore}/{reviewAttempt.objectiveMax} pts
+            </p>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <div className="text-right">
+              <p className="font-mono text-3xl font-bold text-[#172B24] tabular-nums">
+                {reviewAttempt.percentage}%
+              </p>
+              <p
+                className={`text-xs font-semibold ${
+                  reviewAttempt.needsManualReview
+                    ? 'text-[#C8522E]'
+                    : reviewAttempt.passed
+                    ? 'text-[#237A5D]'
+                    : 'text-[#A43F21]'
+                }`}
+              >
+                {reviewAttempt.needsManualReview
+                  ? 'Pending Short-Answer Grading'
+                  : reviewAttempt.passed
+                  ? 'Passed'
+                  : 'Below Passing Target'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setViewMode('hub')}
+              className="px-4 py-2 rounded-lg bg-[#237A5D] text-white text-xs font-semibold cursor-pointer"
+            >
+              Back to Assessments
+            </button>
