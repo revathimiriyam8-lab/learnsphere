@@ -319,3 +319,108 @@ export const AnalyticsView: React.FC = () => {
               <text x="4" y="25" fontSize="9" fill="#576E65">100%</text>
               <text x="10" y="95" fontSize="9" fill="#576E65">50%</text>
               <text x="16" y="166" fontSize="9" fill="#576E65">0%</text>
+
+              {trendAttempts.length > 1 && (
+                <polyline
+                  fill="none"
+                  stroke="#C8522E"
+                  strokeWidth="2.5"
+                  points={trendAttempts
+                    .map((a, i) => {
+                      const x = 44 + (i / (trendAttempts.length - 1)) * 306;
+                      const y = 165 - (a.percentage / 100) * 140;
+                      return `${x},${y}`;
+                    })
+                    .join(' ')}
+                />
+              )}
+
+              {trendAttempts.map((a, i) => {
+                const x =
+                  trendAttempts.length === 1
+                    ? 195
+                    : 44 + (i / (trendAttempts.length - 1)) * 306;
+                const y = 165 - (a.percentage / 100) * 140;
+                return (
+                  <g key={a.id}>
+                    <circle cx={x} cy={y} r="4.5" fill="#237A5D" stroke="#FFFFFF" strokeWidth="1.5">
+                      <title>
+                        {a.quizTitle}: {a.percentage}%
+                      </title>
+                    </circle>
+                    <text x={x} y="184" textAnchor="middle" fontSize="9" fill="#576E65">
+                      #{i + 1}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          )}
+
+          <p className="text-xs text-[#4D625A] pt-2 border-t border-[#F0EAE0] font-mono tabular-nums">
+            Total flashcards mastered (2+ reps):{' '}
+            <strong className="text-[#172B24]">
+              {flashcards.filter((f) => f.repetitions >= 2).length} / {flashcards.length}
+            </strong>
+          </p>
+        </div>
+      </div>
+
+      {/* Topic-Level Progress & Course Completion */}
+      <div className="bg-white border border-[#E5DDD0] rounded-2xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#E5DDD0]">
+          <h2 className="font-display text-lg font-bold text-[#172B24]">Topic-Level Progress</h2>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-[#F5EFE4] border-b border-[#E5DDD0] text-xs font-semibold text-[#4D625A]">
+              <tr>
+                <th className="px-6 py-3">Topic</th>
+                <th className="px-6 py-3 text-right">Study Time ({reportWindow === 'weekly' ? '7d' : '30d'})</th>
+                <th className="px-6 py-3 text-right">Lessons Completed</th>
+                <th className="px-6 py-3 text-right">Quiz Accuracy</th>
+                <th className="px-6 py-3">Completion</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#F0EAE0]">
+              {topicBreakdown.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-8 text-center text-sm text-[#4D625A]">
+                    No topic progress recorded yet. Complete a lesson, quiz, or study session to populate this table.
+                  </td>
+                </tr>
+              ) : (
+                topicBreakdown.map((t) => {
+                  const pct =
+                    t.lessonsTotal === 0 ? 0 : Math.round((t.lessonsDone / t.lessonsTotal) * 100);
+                  const avg =
+                    t.quizScores.length > 0
+                      ? `${Math.round(t.quizScores.reduce((s, x) => s + x, 0) / t.quizScores.length)}%`
+                      : '—';
+                  return (
+                    <tr key={t.topic}>
+                      <td className="px-6 py-3.5 font-semibold text-[#172B24]">{t.topic}</td>
+                      <td className="px-6 py-3.5 text-right font-mono tabular-nums">{t.minutes} min</td>
+                      <td className="px-6 py-3.5 text-right font-mono tabular-nums">
+                        {t.lessonsDone} / {t.lessonsTotal}
+                      </td>
+                      <td className="px-6 py-3.5 text-right font-mono tabular-nums">{avg}</td>
+                      <td className="px-6 py-3.5">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-28 h-2 rounded-full bg-[#F5EFE4] overflow-hidden">
+                            <div className="h-full bg-[#237A5D]" style={{ width: `${pct}%` }} />
+                          </div>
+                          <span className="font-mono text-xs tabular-nums text-[#4D625A]">{pct}%</span>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};
