@@ -1025,3 +1025,208 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                   )}
                 </div>
 
+                {activeCourse.modules.length > 1 || activeEntry.module.lessons.length > 1 ? (
+                  <div className="pt-3 border-t border-[#E5DDD0] flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateActiveCourse((c) => ({
+                          ...c,
+                          modules: c.modules
+                            .map((m) =>
+                              m.id !== activeEntry.module.id
+                                ? m
+                                : {
+                                    ...m,
+                                    lessons: m.lessons.filter((l) => l.id !== activeEntry.lesson.id),
+                                  }
+                            )
+                            .filter((m) => m.lessons.length > 0),
+                        }))
+                      }
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A43F21] hover:underline cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Delete Current Lesson
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ---------- Course Catalog & Management View ----------
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-[#172B24]">Courses & Lesson Studio</h1>
+          <p className="text-sm text-[#4D625A]">
+            Create custom courses, attach local lecture videos, reorder your curriculum, or import packages.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <input
+            ref={importInputRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={handleImportCoursePackage}
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={() => importInputRef.current?.click()}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#E5DDD0] bg-white hover:bg-[#F5EFE4] text-xs font-semibold text-[#172B24] cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            Import Course JSON
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setFormError('');
+              setCreateOpen(true);
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#237A5D] hover:bg-[#1B614A] text-white text-xs font-semibold cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            Create New Course
+          </button>
+        </div>
+      </div>
+
+      {feedback && (
+        <div
+          className={`p-3.5 rounded-xl border text-xs font-medium flex items-center justify-between ${
+            feedback.type === 'err'
+              ? 'bg-[#FFF3ED] border-[#E59C82] text-[#A43F21]'
+              : 'bg-[#EEF9F4] border-[#C6E8D9] text-[#1B614A]'
+          }`}
+        >
+          <span>{feedback.text}</span>
+          <button type="button" onClick={() => setFeedback(null)} className="underline cursor-pointer">
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* Search & Filters */}
+      <div className="bg-white border border-[#E5DDD0] rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="relative flex-1 max-w-md">
+          <Search className="w-4 h-4 text-[#4D625A] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search courses by title, topic, or description..."
+            className="w-full pl-9 pr-3.5 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex p-1 rounded-lg bg-[#F5EFE4] border border-[#E5DDD0]">
+            <button
+              type="button"
+              onClick={() => setEnrollFilter('all')}
+              className={`px-3 py-1 text-xs font-semibold rounded-md cursor-pointer ${
+                enrollFilter === 'all' ? 'bg-white text-[#172B24]' : 'text-[#4D625A]'
+              }`}
+            >
+              All ({courses.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setEnrollFilter('enrolled')}
+              className={`px-3 py-1 text-xs font-semibold rounded-md cursor-pointer ${
+                enrollFilter === 'enrolled' ? 'bg-white text-[#172B24]' : 'text-[#4D625A]'
+              }`}
+            >
+              Enrolled ({courses.filter((c) => c.enrolled).length})
+            </button>
+          </div>
+
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            aria-label="Filter by category"
+            className="px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs font-semibold text-[#172B24]"
+          >
+            {categories.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat === 'All' ? 'All Categories' : cat}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Course Cards Grid */}
+      {filteredCourses.length === 0 ? (
+        <div className="bg-white border border-[#E5DDD0] rounded-2xl p-10 text-center">
+          <BookOpen className="w-8 h-8 text-[#4D625A] mx-auto mb-3" />
+          <h2 className="font-display text-lg font-bold text-[#172B24] mb-1">No matching courses</h2>
+          <p className="text-sm text-[#4D625A] mb-4">
+            Adjust your search or create a new self-paced course.
+          </p>
+          <button
+            type="button"
+            onClick={() => setCreateOpen(true)}
+            className="px-4 py-2 rounded-lg bg-[#237A5D] text-white text-xs font-semibold cursor-pointer"
+          >
+            Create Course
+          </button>
+        </div>
+      ) : (
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredCourses.map((course, idx) => {
+            const prog = computeCourseProgress(course);
+            const isConfirmingDelete = confirmDeleteCourseId === course.id;
+            return (
+              <article
+                key={course.id}
+                className="bg-white border border-[#E5DDD0] rounded-2xl overflow-hidden flex flex-col"
+              >
+                <div className="aspect-[16/10] bg-[#F5EFE4] border-b border-[#E5DDD0] overflow-hidden">
+                  <img
+                    src={course.coverImage}
+                    alt={course.title}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="p-5 flex-1 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-xs text-[#4D625A] mb-2">
+                      <span>
+                        {course.category} · {course.difficulty}
+                      </span>
+                      <span className="font-mono tabular-nums">{course.estimatedHours}h</span>
+                    </div>
+                    <h2 className="font-display text-lg font-bold text-[#172B24] mb-1.5">{course.title}</h2>
+                    <p className="text-sm text-[#4D625A] line-clamp-2 mb-4">{course.description}</p>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div>
+                      <div className="flex justify-between text-xs text-[#4D625A] mb-1">
+                        <span className="font-mono tabular-nums">
+                          {prog.completedLessons}/{prog.totalLessons} lessons
+                        </span>
+                        <span className="font-mono font-semibold text-[#237A5D] tabular-nums">
+                          {prog.percent}%
+                        </span>
+                      </div>
+                      <div className="h-2 rounded-full bg-[#F5EFE4] overflow-hidden">
+                        <div className="h-full bg-[#237A5D]" style={{ width: `${prog.percent}%` }} />
+                      </div>
+                    </div>
+
+                    {isConfirmingDelete ? (
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#F0EAE0] text-xs">
+                        <span className="text-[#A43F21] font-semibold">Delete course?</span>
+                        <div className="flex items-center gap-2">
