@@ -188,3 +188,97 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode, redirectNotice,
                     className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm text-[#172B24]"
                   />
                 </div>
+                <div>
+                  <label htmlFor="auth-goal" className="block text-xs font-semibold text-[#172B24] mb-1.5">
+                    Daily Study Goal (minutes)
+                  </label>
+                  <input
+                    id="auth-goal"
+                    type="number"
+                    min={10}
+                    max={480}
+                    value={dailyGoalMinutes}
+                    onChange={(e) => setDailyGoalMinutes(Number(e.target.value))}
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm text-[#172B24] font-mono tabular-nums"
+                  />
+                </div>
+              </div>
+            )}
+
+            {mode === 'login' && (
+              <label className="flex items-center gap-2 text-xs text-[#4D625A] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="accent-[#237A5D] rounded"
+                />
+                <span>Keep this local session active for 7 days (default 24 hours)</span>
+              </label>
+            )}
+
+            <button
+              type="submit"
+              disabled={busy}
+              className="w-full py-2.5 px-4 rounded-lg bg-[#237A5D] hover:bg-[#1B614A] text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+            >
+              {busy
+                ? 'Please wait...'
+                : mode === 'login'
+                ? 'Sign In to Dashboard'
+                : 'Create Local Account & Enter'}
+            </button>
+          </form>
+
+          <div className="mt-6 pt-5 border-t border-[#E5DDD0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-xs text-[#4D625A]">
+              Want to explore immediately without creating credentials?
+            </p>
+            <button
+              type="button"
+              onClick={handleDemo}
+              disabled={busy}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#FFE9DE] hover:bg-[#FAD7C5] border border-[#F5B89E] text-xs font-semibold text-[#172B24] cursor-pointer whitespace-nowrap"
+            >
+              <UserCheck className="w-4 h-4 text-[#C8522E]" />
+              Enter Local Demo Session
+            </button>
+          </div>
+        </div>
+
+        {/* Local Authentication Limitations Disclosure */}
+        <aside className="lg:col-span-5 space-y-4">
+          <div className="p-6 rounded-2xl bg-[#EEF9F4] border border-[#C6E8D9]">
+            <div className="flex items-center gap-2 mb-3">
+              <Info className="w-5 h-5 text-[#237A5D]" />
+              <h2 className="font-display text-lg font-bold text-[#172B24]">
+                Local Authentication & Privacy Limitations
+              </h2>
+            </div>
+            <ul className="space-y-3 text-sm text-[#2B4038] leading-relaxed">
+              <li>
+                <strong>Browser-Only Storage:</strong> Your account profile and password hash (derived via Web
+                Crypto PBKDF2 with a per-user salt) are stored strictly in this browser’s LocalStorage.
+              </li>
+              <li>
+                <strong>Single-Device Scope:</strong> There is no remote server or cloud database. Logging in
+                from another browser or device will not automatically show this account unless you import a
+                workspace backup file.
+              </li>
+              <li>
+                <strong>Site Data Clearing:</strong> Clearing browser site data or cookies/storage permanently
+                deletes local courses and accounts. Use Settings → Backup & Restore to save a portable
+                <span className="font-mono text-xs"> .json </span> archive.
+              </li>
+              <li>
+                <strong>Shared Device Caution:</strong> Local browser authentication prevents casual navigation
+                into your dashboard, but browser developer tools on a shared physical computer can inspect
+                LocalStorage and IndexedDB.
+              </li>
+            </ul>
+          </div>
+        </aside>
+      </main>
+    </div>
+  );
+};
