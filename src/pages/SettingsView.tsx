@@ -199,3 +199,103 @@ export const SettingsView: React.FC = () => {
             </p>
           </div>
         </div>
+        <div className="flex items-center justify-between pt-2">
+          <span className="text-xs text-[#237A5D] font-medium">{profileSaved}</span>
+          <button
+            type="submit"
+            className="px-4 py-2 rounded-lg bg-[#237A5D] text-white text-xs font-semibold cursor-pointer"
+          >
+            Save Profile
+          </button>
+        </div>
+      </form>
+
+      {/* Data Backup & Restoration */}
+      <section className="bg-white border border-[#E5DDD0] rounded-2xl p-6 space-y-4">
+        <div>
+          <h2 className="font-display text-lg font-bold text-[#172B24]">Data Backup & Restoration</h2>
+          <p className="text-xs text-[#4D625A] mt-0.5">
+            Export all courses, media attachments, quizzes, flashcards, notes, and analytics into a single
+            portable JSON archive.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 p-4 rounded-xl bg-[#FBF7F0] border border-[#E5DDD0] text-center">
+          <div>
+            <p className="font-mono text-lg font-bold text-[#172B24] tabular-nums">{courses.length}</p>
+            <p className="text-xs text-[#4D625A]">Courses</p>
+          </div>
+          <div>
+            <p className="font-mono text-lg font-bold text-[#172B24] tabular-nums">{quizzes.length}</p>
+            <p className="text-xs text-[#4D625A]">Quizzes</p>
+          </div>
+          <div>
+            <p className="font-mono text-lg font-bold text-[#172B24] tabular-nums">{flashcards.length}</p>
+            <p className="text-xs text-[#4D625A]">Flashcards</p>
+          </div>
+          <div>
+            <p className="font-mono text-lg font-bold text-[#172B24] tabular-nums">{notes.length}</p>
+            <p className="text-xs text-[#4D625A]">Notes</p>
+          </div>
+          <div>
+            <p className="font-mono text-lg font-bold text-[#172B24] tabular-nums">{totalMediaKb} KB</p>
+            <p className="text-xs text-[#4D625A]">Local Media</p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={handleDownloadBackup}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#237A5D] hover:bg-[#1B614A] text-white text-xs font-semibold cursor-pointer"
+          >
+            <Download className="w-4 h-4" />
+            Export Full Backup (.json)
+          </button>
+
+          <input
+            ref={restoreInputRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={handleRestoreFile}
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={() => restoreInputRef.current?.click()}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] hover:bg-[#F5EFE4] text-xs font-semibold text-[#172B24] cursor-pointer"
+          >
+            <Upload className="w-4 h-4" />
+            Restore From Backup
+          </button>
+
+          {!confirmReset ? (
+            <button
+              type="button"
+              onClick={() => setConfirmReset(true)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#F5CBB9] bg-[#FFF3ED] text-xs font-semibold text-[#A43F21] cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4" />
+              Restore Starter Curriculum
+            </button>
+          ) : (
+            <div className="inline-flex items-center gap-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  await resetDemoWorkspace();
+                  setConfirmReset(false);
+                  setBackupStatus({ ok: true, msg: 'Starter curriculum and sample data restored.' });
+                }}
+                className="px-3 py-2 rounded-lg bg-[#C8522E] text-white text-xs font-semibold cursor-pointer"
+              >
+                Confirm Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                className="px-2 py-2 text-xs text-[#4D625A] cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
