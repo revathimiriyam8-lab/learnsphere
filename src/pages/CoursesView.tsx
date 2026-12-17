@@ -409,3 +409,208 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
         if (idx < 0 || target < 0 || target >= m.lessons.length) return m;
         const nextLessons = [...m.lessons];
         [nextLessons[idx], nextLessons[target]] = [nextLessons[target], nextLessons[idx]];
+        return { ...m, lessons: nextLessons };
+      }),
+    }));
+  };
+
+  const handleAttachLocalMedia = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !activeEntry || !activeCourse) return;
+    try {
+      const savedMedia = await uploadMediaFile(file);
+      await updateActiveCourse((c) => ({
+        ...c,
+        modules: c.modules.map((m) =>
+          m.id !== activeEntry.module.id
+            ? m
+            : {
+                ...m,
+                lessons: m.lessons.map((l) =>
+                  l.id !== activeEntry.lesson.id
+                    ? l
+                    : { ...l, attachmentIds: [...l.attachmentIds, savedMedia.id] }
+                ),
+              }
+        ),
+      }));
+      setFeedback({ type: 'ok', text: `Attached "${file.name}" to lesson.` });
+    } catch (err) {
+      setFeedback({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Unable to attach file.',
+      });
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleSaveQuickLessonNote = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentUser || !activeCourse || !activeEntry || !lessonNoteBody.trim()) return;
+    const nowIso = new Date().toISOString();
+    await saveNote({
+      id: `note_${Date.now()}`,
+      userId: currentUser.id,
+      title: `${activeEntry.lesson.title} — Study Note`,
+      courseId: activeCourse.id,
+      lessonId: activeEntry.lesson.id,
+      content: lessonNoteBody.trim(),
+      tags: [activeCourse.category.toLowerCase().replace(/\s+/g, '-')],
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    });
+    setLessonNoteBody('');
+    setNoteOpen(false);
+    setFeedback({ type: 'ok', text: 'Saved note to Study Tools -> Notes Editor.' });
+  };
+
+  // ---------- Course Detail / Lesson Studio View ----------
+  if (activeCourse) {
+    const prog = computeCourseProgress(activeCourse);
+    const activeIndex = activeEntry
+      ? flatLessons.findIndex((x) => x.lesson.id === activeEntry.lesson.id)
+      : -1;
+    const courseQuizzes = quizzes.filter((q) => q.courseId === activeCourse.id);
+    const lessonAttachments = activeEntry
+      ? media.filter((m) => activeEntry.lesson.attachmentIds.includes(m.id))
+      : [];
+
+    return (
+      <div className="space-y-6">
+        {/* Studio Header */}
+        <div className="bg-white border border-[#E5DDD0] rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCourseId(null);
+                setSelectedLessonId(null);
+                setStudioMode('study');
+                setFeedback(null);
+              }}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#237A5D] hover:underline mb-2 cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              All Courses
+            </button>
+            <h1 className="font-display text-2xl font-bold text-[#172B24] truncate">{activeCourse.title}</h1>
+            <p className="text-xs text-[#4D625A] mt-1">
+              {activeCourse.category} · {activeCourse.difficulty} ·{' '}
+              <span className="font-mono tabular-nums">
+                {prog.completedLessons}/{prog.totalLessons} lessons ({prog.percent}%)
+              </span>
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="inline-flex p-1 rounded-lg bg-[#F5EFE4] border border-[#E5DDD0]">
+              <button
+                type="button"
+                onClick={() => setStudioMode('study')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+                  studioMode === 'study' ? 'bg-white text-[#172B24] shadow-xs' : 'text-[#4D625A]'
+                }`}
+              >
+                <Eye className="w-3.5 h-3.5" />
+                Study Mode
+              </button>
+              <button
+                type="button"
+                onClick={() => setStudioMode('edit')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+                  studioMode === 'edit' ? 'bg-white text-[#172B24] shadow-xs' : 'text-[#4D625A]'
+                }`}
+              >
+                <Edit3 className="w-3.5 h-3.5" />
+                Edit Course
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleExportCoursePackage(activeCourse)}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5DDD0] bg-white hover:bg-[#FBF7F0] text-xs font-semibold text-[#172B24] cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Export Package
+            </button>
+          </div>
+        </div>
+
+        {feedback && (
+          <div
+            className={`p-3 rounded-xl border text-xs font-medium flex items-center justify-between ${
+              feedback.type === 'err'
+                ? 'bg-[#FFF3ED] border-[#E59C82] text-[#A43F21]'
+                : 'bg-[#EEF9F4] border-[#C6E8D9] text-[#1B614A]'
+            }`}
+          >
+            <span>{feedback.text}</span>
+            <button type="button" onClick={() => setFeedback(null)} className="underline cursor-pointer">
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        {/* Course Metadata Editor */}
+        {studioMode === 'edit' && (
+          <div className="bg-white border border-[#E5DDD0] rounded-2xl p-5 space-y-4">
+            <h2 className="font-display text-base font-bold text-[#172B24]">Course Details</h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-semibold text-[#4D625A] mb-1">Course Title</label>
+                <input
+                  type="text"
+                  value={activeCourse.title}
+                  onChange={(e) => updateActiveCourse((c) => ({ ...c, title: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#4D625A] mb-1">Category</label>
+                <input
+                  type="text"
+                  value={activeCourse.category}
+                  onChange={(e) => updateActiveCourse((c) => ({ ...c, category: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#4D625A] mb-1">Difficulty</label>
+                <select
+                  value={activeCourse.difficulty}
+                  onChange={(e) =>
+                    updateActiveCourse((c) => ({
+                      ...c,
+                      difficulty: e.target.value as Course['difficulty'],
+                    }))
+                  }
+                  className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+                >
+                  <option value="Foundational">Foundational</option>
+                  <option value="Intermediate">Intermediate</option>
+                  <option value="Advanced">Advanced</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#4D625A] mb-1">Course Description</label>
+              <textarea
+                rows={2}
+                value={activeCourse.description}
+                onChange={(e) => updateActiveCourse((c) => ({ ...c, description: e.target.value }))}
+                className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Two-Zone Syllabus + Lesson Viewer/Editor */}
+        <div className="grid lg:grid-cols-12 gap-6 items-start">
+          {/* Syllabus Rail */}
+          <aside className="lg:col-span-4 bg-white border border-[#E5DDD0] rounded-2xl p-4 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-base font-bold text-[#172B24]">Course Syllabus</h2>
+              {studioMode === 'edit' && (
+                <button
