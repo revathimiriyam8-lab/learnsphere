@@ -805,3 +805,204 @@ export const StudyToolsView: React.FC = () => {
               <p className="text-sm text-[#4D625A]">Select or create a study note to start writing.</p>
             )}
           </div>
+        </div>
+      )}
+
+      {/* 3. STUDY PLANNER & LEARNING CALENDAR */}
+      {toolTab === 'planner' && (
+        <div className="grid lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-7 bg-white border border-[#E5DDD0] rounded-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-lg font-bold text-[#172B24]">
+                {new Date(calMonth.year, calMonth.month).toLocaleString('en-US', {
+                  month: 'long',
+                  year: 'numeric',
+                })}
+              </h2>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCalMonth((m) =>
+                      m.month === 0 ? { year: m.year - 1, month: 11 } : { year: m.year, month: m.month - 1 }
+                    )
+                  }
+                  className="px-3 py-1 rounded-lg border border-[#E5DDD0] text-xs font-semibold cursor-pointer"
+                >
+                  Prev
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCalMonth((m) =>
+                      m.month === 11 ? { year: m.year + 1, month: 0 } : { year: m.year, month: m.month + 1 }
+                    )
+                  }
+                  className="px-3 py-1 rounded-lg border border-[#E5DDD0] text-xs font-semibold cursor-pointer"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold text-[#4D625A]">
+              {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
+                <div key={d} className="py-1">
+                  {d}
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-7 gap-1.5">
+              {calendarDays.map((cell, idx) => {
+                if (!cell.iso) return <div key={idx} className="h-14" />;
+                const daySessions = studySessions.filter((s) => s.date === cell.iso);
+                const dayMins = studyLogs
+                  .filter((l) => l.date === cell.iso)
+                  .reduce((s, l) => s + l.minutes, 0);
+                const selected = selectedDate === cell.iso;
+                return (
+                  <button
+                    key={cell.iso}
+                    type="button"
+                    onClick={() => setSelectedDate(cell.iso!)}
+                    className={`h-14 p-1.5 rounded-xl border text-left flex flex-col justify-between cursor-pointer ${
+                      selected
+                        ? 'bg-[#EEF9F4] border-[#237A5D]'
+                        : 'bg-[#FBF7F0] border-[#E5DDD0] hover:border-[#237A5D]/50'
+                    }`}
+                  >
+                    <span className="font-mono text-xs font-semibold text-[#172B24] tabular-nums">
+                      {cell.day}
+                    </span>
+                    <div className="text-[10px] font-mono leading-tight tabular-nums">
+                      {daySessions.length > 0 && (
+                        <span className="text-[#C8522E] block">{daySessions.length} plan</span>
+                      )}
+                      {dayMins > 0 && <span className="text-[#237A5D] block">{dayMins}m</span>}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 bg-white border border-[#E5DDD0] rounded-2xl p-5 space-y-5">
+            <div>
+              <h2 className="font-display text-lg font-bold text-[#172B24]">
+                Schedule for <span className="font-mono tabular-nums">{selectedDate}</span>
+              </h2>
+            </div>
+
+            <form onSubmit={handleAddSession} className="space-y-3 p-4 rounded-xl bg-[#FBF7F0] border border-[#E5DDD0]">
+              <input
+                type="text"
+                required
+                value={sessTitle}
+                onChange={(e) => setSessTitle(e.target.value)}
+                placeholder="Session title (e.g. Chapter 2 Review)"
+                className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-white text-xs"
+              />
+              <div className="grid grid-cols-3 gap-2">
+                <input
+                  type="time"
+                  value={sessTime}
+                  onChange={(e) => setSessTime(e.target.value)}
+                  className="px-2 py-1.5 rounded-lg border border-[#E5DDD0] bg-white text-xs font-mono"
+                />
+                <input
+                  type="number"
+                  min={5}
+                  max={240}
+                  value={sessDuration}
+                  onChange={(e) => setSessDuration(Number(e.target.value))}
+                  className="px-2 py-1.5 rounded-lg border border-[#E5DDD0] bg-white text-xs font-mono tabular-nums"
+                />
+                <select
+                  value={sessType}
+                  onChange={(e) => setSessType(e.target.value as StudySession['type'])}
+                  className="px-2 py-1.5 rounded-lg border border-[#E5DDD0] bg-white text-xs"
+                >
+                  <option value="study">Study</option>
+                  <option value="review">Review</option>
+                  <option value="quiz">Quiz</option>
+                </select>
+              </div>
+              <select
+                value={sessCourseId}
+                onChange={(e) => setSessCourseId(e.target.value)}
+                className="w-full px-3 py-1.5 rounded-lg border border-[#E5DDD0] bg-white text-xs"
+              >
+                <option value="">General Study</option>
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="submit"
+                className="w-full py-2 rounded-lg bg-[#237A5D] text-white text-xs font-semibold cursor-pointer"
+              >
+                Add Session to {selectedDate}
+              </button>
+            </form>
+
+            <div className="space-y-2">
+              {studySessions.filter((s) => s.date === selectedDate).length === 0 ? (
+                <p className="text-xs text-[#4D625A]">No sessions planned for this date.</p>
+              ) : (
+                studySessions
+                  .filter((s) => s.date === selectedDate)
+                  .map((s) => (
+                    <div
+                      key={s.id}
+                      className="p-3 rounded-xl border border-[#E5DDD0] flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <p
+                          className={`text-sm font-semibold truncate ${
+                            s.completed ? 'line-through text-[#4D625A]' : 'text-[#172B24]'
+                          }`}
+                        >
+                          {s.title}
+                        </p>
+                        <p className="text-xs text-[#4D625A] font-mono tabular-nums">
+                          {s.startTime} · {s.durationMinutes}m · {s.type}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => saveStudySession({ ...s, completed: !s.completed })}
+                          className="px-2.5 py-1 rounded-md bg-[#EEF9F4] text-xs font-semibold text-[#1B614A] cursor-pointer"
+                        >
+                          {s.completed ? 'Undo' : 'Done'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteStudySession(s.id)}
+                          className="p-1.5 text-[#A43F21] hover:bg-[#FFF3ED] rounded cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 4. POMODORO TIMER */}
+      {toolTab === 'pomodoro' && (
+        <div className="max-w-2xl mx-auto bg-white border border-[#E5DDD0] rounded-2xl p-6 sm:p-8 text-center space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex p-1 rounded-lg bg-[#F5EFE4] border border-[#E5DDD0]">
+              {[
+                { id: 'focus', label: `Focus (${pomoFocusMins}m)` },
+                { id: 'short', label: 'Short Break (5m)' },
+                { id: 'long', label: 'Long Break (15m)' },
+              ].map((m) => (
+                <button
