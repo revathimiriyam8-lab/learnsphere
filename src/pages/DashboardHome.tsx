@@ -242,3 +242,125 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({ onOpenCourse, onNa
           </p>
         </div>
       </section>
+
+      {/* Enrolled Courses Progress */}
+      <section>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="font-display text-xl font-bold text-[#172B24]">Enrolled Courses & Progress</h2>
+          <button
+            type="button"
+            onClick={() => onNavigateTab('courses')}
+            className="text-xs font-semibold text-[#237A5D] hover:text-[#1B614A] cursor-pointer"
+          >
+            Manage All Courses
+          </button>
+        </div>
+
+        {enrolledCourses.length === 0 ? (
+          <div className="bg-white border border-[#E5DDD0] rounded-2xl p-8 text-center">
+            <p className="text-sm text-[#4D625A] mb-4">You are not enrolled in any courses yet.</p>
+            <button
+              type="button"
+              onClick={() => onNavigateTab('courses')}
+              className="px-4 py-2 rounded-lg bg-[#237A5D] text-white text-sm font-semibold cursor-pointer"
+            >
+              Browse or Create a Course
+            </button>
+          </div>
+        ) : (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {enrolledCourses.map((course) => {
+              const prog = computeCourseProgress(course);
+              return (
+                <article
+                  key={course.id}
+                  className="bg-white border border-[#E5DDD0] rounded-2xl overflow-hidden flex flex-col"
+                >
+                  <div className="h-36 bg-[#F5EFE4] border-b border-[#E5DDD0] overflow-hidden">
+                    <img
+                      src={course.coverImage}
+                      alt={course.title}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center gap-2 text-xs text-[#4D625A] mb-1.5">
+                        <span>{course.category}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{course.difficulty}</span>
+                      </div>
+                      <h3 className="font-display text-lg font-semibold text-[#172B24] mb-3">
+                        {course.title}
+                      </h3>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between text-xs text-[#4D625A] mb-1.5">
+                        <span className="font-mono tabular-nums">
+                          {prog.completedLessons}/{prog.totalLessons} lessons
+                        </span>
+                        <span className="font-mono font-semibold text-[#237A5D] tabular-nums">
+                          {prog.percent}%
+                        </span>
+                      </div>
+                      <div className="h-2 rounded-full bg-[#F5EFE4] overflow-hidden mb-4">
+                        <div className="h-full bg-[#237A5D]" style={{ width: `${prog.percent}%` }} />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onOpenCourse(course.id)}
+                        className="w-full py-2 px-3 rounded-lg bg-[#FBF7F0] hover:bg-[#EEF9F4] border border-[#E5DDD0] text-xs font-semibold text-[#172B24] transition-colors cursor-pointer"
+                      >
+                        Open Course Studio
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Upcoming Study Sessions & Recent Quizzes */}
+      <section className="grid lg:grid-cols-2 gap-6">
+        <div className="bg-white border border-[#E5DDD0] rounded-2xl p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-[#237A5D]" />
+              <h2 className="font-display text-lg font-bold text-[#172B24]">Upcoming Study Sessions</h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigateTab('tools')}
+              className="text-xs font-semibold text-[#237A5D] cursor-pointer"
+            >
+              Open Planner
+            </button>
+          </div>
+
+          {upcomingSessions.length === 0 ? (
+            <p className="text-sm text-[#4D625A]">No upcoming study sessions scheduled.</p>
+          ) : (
+            <div className="divide-y divide-[#F0EAE0]">
+              {upcomingSessions.map((sess) => (
+                <div key={sess.id} className="py-3 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[#172B24] truncate">{sess.title}</p>
+                    <p className="text-xs text-[#4D625A] font-mono tabular-nums mt-0.5">
+                      {sess.date} · {sess.startTime} · {sess.durationMinutes} min
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => saveStudySession({ ...sess, completed: true })}
+                    className="px-3 py-1.5 rounded-lg bg-[#EEF9F4] hover:bg-[#DCF2E9] text-xs font-semibold text-[#1B614A] cursor-pointer whitespace-nowrap"
+                  >
+                    Mark Done
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
