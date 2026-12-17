@@ -402,3 +402,204 @@ export const StudyToolsView: React.FC = () => {
           .includes(drillAnswer.trim().toLowerCase())
       : drillAnswer === currentDrill.correctAnswer
     : false;
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-display text-2xl font-bold text-[#172B24]">Study Tools Suite</h1>
+        <p className="text-sm text-[#4D625A]">
+          Spaced-repetition flashcards, study notebook, planner calendar, Pomodoro timer, glossary, and practice drills.
+        </p>
+      </div>
+
+      {/* Tool Tabs */}
+      <div className="flex flex-wrap gap-1.5 p-1.5 bg-[#F5EFE4] border border-[#E5DDD0] rounded-xl">
+        {[
+          { id: 'flashcards', label: 'Flashcards & SM-2', icon: Layers },
+          { id: 'notes', label: 'Notes Editor', icon: FileText },
+          { id: 'planner', label: 'Planner & Calendar', icon: CalendarIcon },
+          { id: 'pomodoro', label: 'Pomodoro Timer', icon: Clock },
+          { id: 'glossary', label: 'Formula & Glossary', icon: BookMarked },
+          { id: 'practice', label: 'Practice Drills', icon: Dumbbell },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const active = toolTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setToolTab(tab.id as ToolTab)}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                active ? 'bg-white text-[#172B24] shadow-xs' : 'text-[#4D625A] hover:text-[#172B24]'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 1. FLASHCARDS & SM-2 */}
+      {toolTab === 'flashcards' && (
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <select
+                value={selectedDeck}
+                onChange={(e) => {
+                  setSelectedDeck(e.target.value);
+                  setCardFlipped(false);
+                  setPracticeIdx(0);
+                }}
+                aria-label="Select flashcard deck"
+                className="px-3.5 py-2 rounded-lg border border-[#E5DDD0] bg-white text-xs font-semibold"
+              >
+                {decks.map((d) => (
+                  <option key={d} value={d}>
+                    {d === 'All' ? `All Decks (${flashcards.length})` : d}
+                  </option>
+                ))}
+              </select>
+              <span className="text-xs font-mono text-[#237A5D] font-semibold tabular-nums">
+                {dueQueue.length} due today
+              </span>
+              {deckCards.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPracticeAllMode((m) => !m);
+                    setCardFlipped(false);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
+                    practiceAllMode
+                      ? 'bg-[#EEF9F4] border-[#C6E8D9] text-[#1B614A]'
+                      : 'bg-white border-[#E5DDD0] text-[#4D625A]'
+                  }`}
+                >
+                  {practiceAllMode ? 'Reviewing All Cards' : 'Practice All Cards'}
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setEditingCardId(null);
+                setNewCardFront('');
+                setNewCardBack('');
+                setNewCardHint('');
+                setShowCardBuilder((s) => !s);
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#237A5D] text-white text-xs font-semibold cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              {showCardBuilder ? 'Close Builder' : 'New Flashcard'}
+            </button>
+          </div>
+
+          {showCardBuilder && (
+            <form
+              onSubmit={handleSaveFlashcard}
+              className="bg-white border border-[#E5DDD0] rounded-2xl p-5 grid sm:grid-cols-2 gap-4"
+            >
+              <div>
+                <label className="block text-xs font-semibold text-[#4D625A] mb-1">Deck Name</label>
+                <input
+                  type="text"
+                  required
+                  value={newCardDeck}
+                  onChange={(e) => setNewCardDeck(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#4D625A] mb-1">Optional Hint</label>
+                <input
+                  type="text"
+                  value={newCardHint}
+                  onChange={(e) => setNewCardHint(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#4D625A] mb-1">Front (Prompt)</label>
+                <textarea
+                  rows={2}
+                  required
+                  value={newCardFront}
+                  onChange={(e) => setNewCardFront(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#4D625A] mb-1">Back (Answer)</label>
+                <textarea
+                  rows={2}
+                  required
+                  value={newCardBack}
+                  onChange={(e) => setNewCardBack(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+                />
+              </div>
+              <div className="sm:col-span-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowCardBuilder(false);
+                    setEditingCardId(null);
+                  }}
+                  className="px-3 py-2 text-xs text-[#4D625A] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-lg bg-[#237A5D] text-white text-xs font-semibold cursor-pointer"
+                >
+                  {editingCardId ? 'Update Flashcard' : 'Save Flashcard'}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {activeCard && activeIntervals ? (
+            <div className="bg-white border border-[#E5DDD0] rounded-2xl p-6 max-w-3xl mx-auto space-y-5">
+              <div
+                onClick={() => setCardFlipped((f) => !f)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setCardFlipped((f) => !f);
+                  }
+                }}
+                className={`min-h-[220px] rounded-xl border p-6 flex flex-col justify-between cursor-pointer ${
+                  cardFlipped ? 'bg-[#EEF9F4] border-[#C6E8D9]' : 'bg-[#FFF7F2] border-[#F5CBB9]'
+                }`}
+              >
+                <div className="flex items-center justify-between text-xs text-[#4D625A]">
+                  <span>
+                    {activeCard.deckName} · {cardFlipped ? 'Answer' : 'Prompt'}
+                  </span>
+                  <span className="font-mono tabular-nums">
+                    Reps: {activeCard.repetitions} · EF: {activeCard.easeFactor}
+                  </span>
+                </div>
+                <p className="font-display text-xl font-semibold text-[#172B24] my-6">
+                  {cardFlipped ? activeCard.back : activeCard.front}
+                </p>
+                <p className="text-xs text-[#237A5D] font-medium">
+                  {cardFlipped
+                    ? 'Select a recall rating below to schedule next review'
+                    : activeCard.hint
+                    ? `Hint: ${activeCard.hint} · Click to flip`
+                    : 'Click card to reveal answer'}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {(
+                  [
+                    { key: 'again', label: 'Again', tone: 'text-[#A43F21] bg-[#FFF3ED] border-[#F5CBB9]' },
