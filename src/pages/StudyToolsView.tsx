@@ -1208,3 +1208,203 @@ export const StudyToolsView: React.FC = () => {
               {editingGlossaryId ? 'Edit Formula or Term' : 'Add Formula or Term'}
             </h2>
             <input
+              type="text"
+              required
+              value={glossaryTerm}
+              onChange={(e) => setGlossaryTerm(e.target.value)}
+              placeholder="Term name"
+              className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs"
+            />
+            <input
+              type="text"
+              value={glossaryCat}
+              onChange={(e) => setGlossaryCat(e.target.value)}
+              placeholder="Category"
+              className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs"
+            />
+            <input
+              type="text"
+              value={glossaryFormula}
+              onChange={(e) => setGlossaryFormula(e.target.value)}
+              placeholder="Formula (optional, e.g. z = (x - μ) / σ)"
+              className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs font-mono"
+            />
+            <textarea
+              rows={3}
+              required
+              value={glossaryDef}
+              onChange={(e) => setGlossaryDef(e.target.value)}
+              placeholder="Definition"
+              className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs"
+            />
+            <input
+              type="text"
+              value={glossaryEx}
+              onChange={(e) => setGlossaryEx(e.target.value)}
+              placeholder="Worked example (optional)"
+              className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs"
+            />
+            <div className="flex gap-2">
+              {editingGlossaryId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingGlossaryId(null);
+                    setGlossaryTerm('');
+                    setGlossaryFormula('');
+                    setGlossaryDef('');
+                    setGlossaryEx('');
+                  }}
+                  className="px-3 py-2 rounded-lg border border-[#E5DDD0] text-xs font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+              )}
+              <button
+                type="submit"
+                className="flex-1 py-2 rounded-lg bg-[#237A5D] text-white text-xs font-semibold cursor-pointer"
+              >
+                {editingGlossaryId ? 'Update Entry' : 'Add to Library'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* 6. PRACTICE EXERCISES */}
+      {toolTab === 'practice' && (
+        <div className="max-w-3xl mx-auto bg-white border border-[#E5DDD0] rounded-2xl p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-xl font-bold text-[#172B24]">Untimed Practice Exercises</h2>
+              <p className="text-xs text-[#4D625A]">
+                Drill questions from your curriculum with immediate hints and explanations.
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <select
+                value={drillTopicFilter}
+                onChange={(e) => {
+                  setDrillTopicFilter(e.target.value);
+                  setDrillIdx(0);
+                  setDrillAnswer('');
+                  setDrillChecked(false);
+                }}
+                aria-label="Filter drill topic"
+                className="px-3 py-1.5 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs font-semibold"
+              >
+                {drillTopics.map((t) => (
+                  <option key={t} value={t}>
+                    {t === 'All' ? 'All Topics' : t}
+                  </option>
+                ))}
+              </select>
+              <span className="font-mono text-xs text-[#237A5D] font-semibold tabular-nums">
+                Streak: {drillStreak}
+              </span>
+              <span className="font-mono text-xs text-[#4D625A] tabular-nums">
+                {objectiveQuestions.length > 0
+                  ? `${(drillIdx % objectiveQuestions.length) + 1} / ${objectiveQuestions.length}`
+                  : '0'}
+              </span>
+            </div>
+          </div>
+
+          {!currentDrill ? (
+            <p className="text-sm text-[#4D625A]">
+              Add multiple-choice, true/false, or fill-in-the-blank questions in Assessments to practice here.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              <p className="text-xs font-medium text-[#237A5D]">{currentDrill.topic}</p>
+              <p className="font-display text-lg font-semibold text-[#172B24]">{currentDrill.prompt}</p>
+
+              {(currentDrill.type === 'mcq' || currentDrill.type === 'true_false') && (
+                <div className="space-y-2">
+                  {(currentDrill.type === 'true_false' ? ['True', 'False'] : currentDrill.options || []).map(
+                    (opt) => (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => {
+                          setDrillAnswer(opt);
+                          setDrillChecked(false);
+                        }}
+                        className={`w-full px-4 py-2.5 rounded-xl border text-left text-sm cursor-pointer ${
+                          drillAnswer === opt
+                            ? 'bg-[#EEF9F4] border-[#237A5D] font-semibold'
+                            : 'border-[#E5DDD0] bg-[#FBF7F0]'
+                        }`}
+                      >
+                        {opt}
+                      </button>
+                    )
+                  )}
+                </div>
+              )}
+
+              {currentDrill.type === 'fill_blank' && (
+                <input
+                  type="text"
+                  value={drillAnswer}
+                  onChange={(e) => {
+                    setDrillAnswer(e.target.value);
+                    setDrillChecked(false);
+                  }}
+                  placeholder="Enter your answer..."
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+                />
+              )}
+
+              {drillChecked && (
+                <div
+                  className={`p-4 rounded-xl border text-sm ${
+                    isDrillCorrect
+                      ? 'bg-[#EEF9F4] border-[#C6E8D9] text-[#1B614A]'
+                      : 'bg-[#FFF3ED] border-[#F5CBB9] text-[#A43F21]'
+                  }`}
+                >
+                  <p className="font-semibold mb-1">
+                    {isDrillCorrect ? 'Correct!' : `Expected: ${currentDrill.correctAnswer}`}
+                  </p>
+                  <p className="text-xs text-[#334C43]">{currentDrill.explanation}</p>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between pt-3 border-t border-[#E5DDD0]">
+                <button
+                  type="button"
+                  disabled={!drillAnswer.trim()}
+                  onClick={async () => {
+                    setDrillChecked(true);
+                    setDrillStreak((s) => (isDrillCorrect ? s + 1 : 0));
+                    await logStudyMinutes({
+                      minutes: 3,
+                      topic: currentDrill.topic,
+                      courseId: currentDrill.courseId,
+                      activityType: 'practice',
+                    });
+                  }}
+                  className="px-4 py-2 rounded-lg bg-[#237A5D] text-white text-xs font-semibold cursor-pointer disabled:opacity-40"
+                >
+                  Check Answer
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrillIdx((i) => (i + 1) % objectiveQuestions.length);
+                    setDrillAnswer('');
+                    setDrillChecked(false);
+                  }}
+                  className="px-4 py-2 rounded-lg border border-[#E5DDD0] text-xs font-semibold cursor-pointer"
+                >
+                  Next Exercise
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
