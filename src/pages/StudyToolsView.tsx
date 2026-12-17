@@ -1006,3 +1006,205 @@ export const StudyToolsView: React.FC = () => {
                 { id: 'long', label: 'Long Break (15m)' },
               ].map((m) => (
                 <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => switchPomoMode(m.id as 'focus' | 'short' | 'long')}
+                  className={`px-3.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+                    pomoMode === m.id ? 'bg-white text-[#172B24] shadow-xs' : 'text-[#4D625A]'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setPomoSound((s) => !s)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5DDD0] text-xs font-medium text-[#4D625A] cursor-pointer"
+            >
+              {pomoSound ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+              {pomoSound ? 'Chime On' : 'Muted'}
+            </button>
+          </div>
+
+          <div className="py-4">
+            <p className="font-mono text-6xl font-bold text-[#172B24] tabular-nums tracking-tight">
+              {String(Math.floor(pomoSecondsLeft / 60)).padStart(2, '0')}:
+              {String(pomoSecondsLeft % 60).padStart(2, '0')}
+            </p>
+            <p className="text-xs text-[#4D625A] mt-2">
+              Focus sessions completed in this view:{' '}
+              <span className="font-mono font-semibold text-[#237A5D] tabular-nums">
+                {pomoCompletedCount}
+              </span>
+            </p>
+            {pomoMessage && (
+              <p className="mt-3 text-xs font-semibold text-[#1B614A] bg-[#EEF9F4] border border-[#C6E8D9] py-2 px-3 rounded-lg inline-block">
+                {pomoMessage}
+              </p>
+            )}
+          </div>
+
+          <div className="max-w-sm mx-auto space-y-3 text-left">
+            <div>
+              <label className="block text-xs font-semibold text-[#4D625A] mb-1">
+                Log Focus Session Toward Course
+              </label>
+              <select
+                value={pomoCourseId}
+                onChange={(e) => setPomoCourseId(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs"
+              >
+                <option value="">General Self-Study</option>
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#4D625A] mb-1">
+                Focus Length (minutes)
+              </label>
+              <input
+                type="number"
+                min={5}
+                max={90}
+                value={pomoFocusMins}
+                disabled={pomoRunning}
+                onChange={(e) => {
+                  const val = Math.max(5, Math.min(90, Number(e.target.value)));
+                  setPomoFocusMins(val);
+                  if (pomoMode === 'focus') setPomoSecondsLeft(val * 60);
+                }}
+                className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs font-mono tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setPomoMessage('');
+                setPomoRunning((r) => !r);
+              }}
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#237A5D] hover:bg-[#1B614A] text-white text-sm font-semibold cursor-pointer"
+            >
+              {pomoRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+              {pomoRunning ? 'Pause' : 'Start Timer'}
+            </button>
+            <button
+              type="button"
+              onClick={() => switchPomoMode(pomoMode)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs font-semibold text-[#172B24] cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4" />
+              Reset
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                const linked = courses.find((c) => c.id === pomoCourseId);
+                await logStudyMinutes({
+                  minutes: pomoFocusMins,
+                  topic: linked?.category || 'Focused Study',
+                  courseId: linked?.id,
+                  activityType: 'pomodoro',
+                });
+                setPomoCompletedCount((n) => n + 1);
+                setPomoMessage(`Logged ${pomoFocusMins} focus minutes.`);
+              }}
+              className="px-4 py-2.5 rounded-lg bg-[#FFE9DE] border border-[#F5CBB9] text-xs font-semibold text-[#A43F21] cursor-pointer"
+            >
+              Log {pomoFocusMins}m Block Now
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 5. FORMULA & GLOSSARY LIBRARY */}
+      {toolTab === 'glossary' && (
+        <div className="grid lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-8 space-y-4">
+            <div className="flex flex-wrap gap-3">
+              <div className="relative flex-1 min-w-[200px]">
+                <Search className="w-4 h-4 text-[#4D625A] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="search"
+                  value={glossarySearch}
+                  onChange={(e) => setGlossarySearch(e.target.value)}
+                  placeholder="Search formulas, symbols, or definitions..."
+                  className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-[#E5DDD0] bg-white text-sm"
+                />
+              </div>
+              <select
+                value={glossaryCatFilter}
+                onChange={(e) => setGlossaryCatFilter(e.target.value)}
+                aria-label="Filter glossary category"
+                className="px-3.5 py-2.5 rounded-xl border border-[#E5DDD0] bg-white text-xs font-semibold"
+              >
+                {glossaryCategories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat === 'All' ? 'All Categories' : cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              {filteredGlossary.map((g) => (
+                <div key={g.id} className="bg-white border border-[#E5DDD0] rounded-2xl p-5 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-medium text-[#237A5D]">{g.category}</p>
+                      <h3 className="font-display text-base font-bold text-[#172B24]">{g.term}</h3>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingGlossaryId(g.id);
+                          setGlossaryTerm(g.term);
+                          setGlossaryCat(g.category);
+                          setGlossaryFormula(g.formula || '');
+                          setGlossaryDef(g.definition);
+                          setGlossaryEx(g.example || '');
+                        }}
+                        className="p-1 text-[#172B24] hover:bg-[#F5EFE4] rounded cursor-pointer"
+                        aria-label="Edit term"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteGlossaryEntry(g.id)}
+                        className="p-1 text-[#A43F21] hover:bg-[#FFF3ED] rounded cursor-pointer"
+                        aria-label="Delete term"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                  {g.formula && (
+                    <div className="px-3 py-2 rounded-lg bg-[#F5EFE4] font-mono text-xs font-semibold text-[#172B24]">
+                      {g.formula}
+                    </div>
+                  )}
+                  <p className="text-xs text-[#334C43] leading-relaxed">{g.definition}</p>
+                  {g.example && <p className="text-xs text-[#4D625A] italic">Example: {g.example}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <form
+            onSubmit={handleSaveGlossary}
+            className="lg:col-span-4 bg-white border border-[#E5DDD0] rounded-2xl p-5 space-y-3"
+          >
+            <h2 className="font-display text-base font-bold text-[#172B24]">
+              {editingGlossaryId ? 'Edit Formula or Term' : 'Add Formula or Term'}
+            </h2>
+            <input
