@@ -1230,3 +1230,207 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                       <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#F0EAE0] text-xs">
                         <span className="text-[#A43F21] font-semibold">Delete course?</span>
                         <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              deleteCourse(course.id);
+                              setConfirmDeleteCourseId(null);
+                            }}
+                            className="px-2.5 py-1 rounded bg-[#C8522E] text-white font-semibold cursor-pointer"
+                          >
+                            Confirm
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteCourseId(null)}
+                            className="px-2 py-1 text-[#4D625A] cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2 pt-2 border-t border-[#F0EAE0]">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedCourseId(course.id);
+                            setStudioMode('study');
+                          }}
+                          className="flex-1 py-2 px-3 rounded-lg bg-[#237A5D] hover:bg-[#1B614A] text-white text-xs font-semibold cursor-pointer"
+                        >
+                          Open Course
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => saveCourse({ ...course, enrolled: !course.enrolled })}
+                          className={`py-2 px-3 rounded-lg border text-xs font-semibold cursor-pointer ${
+                            course.enrolled
+                              ? 'border-[#C6E8D9] bg-[#EEF9F4] text-[#1B614A]'
+                              : 'border-[#E5DDD0] bg-[#FBF7F0] text-[#4D625A]'
+                          }`}
+                        >
+                          {course.enrolled ? 'Enrolled' : 'Enroll'}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleMoveCourse(course.id, -1)}
+                          disabled={idx === 0}
+                          title="Move course earlier"
+                          className="p-2 rounded-lg border border-[#E5DDD0] text-[#4D625A] disabled:opacity-30 cursor-pointer"
+                        >
+                          <ArrowUp className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleMoveCourse(course.id, 1)}
+                          disabled={idx === filteredCourses.length - 1}
+                          title="Move course later"
+                          className="p-2 rounded-lg border border-[#E5DDD0] text-[#4D625A] disabled:opacity-30 cursor-pointer"
+                        >
+                          <ArrowDown className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteCourseId(course.id)}
+                          title="Delete course"
+                          className="p-2 rounded-lg border border-[#E5DDD0] text-[#A43F21] hover:bg-[#FFF3ED] cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Create Course Modal */}
+      {createOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-[#172B24]/40 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <form
+            onSubmit={handleCreateCourse}
+            className="bg-white border border-[#E5DDD0] rounded-2xl max-w-lg w-full p-6 space-y-4"
+          >
+            <h2 className="font-display text-xl font-bold text-[#172B24]">Create New Course</h2>
+
+            {formError && (
+              <p className="p-2.5 rounded-lg bg-[#FFF3ED] border border-[#E59C82] text-xs text-[#A43F21]">
+                {formError}
+              </p>
+            )}
+
+            <div>
+              <label className="block text-xs font-semibold text-[#172B24] mb-1">Course Title</label>
+              <input
+                type="text"
+                required
+                value={newTitle}
+                onChange={(e) => setNewTitle(e.target.value)}
+                placeholder="e.g. Linear Algebra & Eigenvalues"
+                className="w-full px-3.5 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#172B24] mb-1">Subtitle</label>
+              <input
+                type="text"
+                value={newSubtitle}
+                onChange={(e) => setNewSubtitle(e.target.value)}
+                placeholder="Short subtitle"
+                className="w-full px-3.5 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+              />
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-[#172B24] mb-1">Category</label>
+                <input
+                  type="text"
+                  value={newCategory}
+                  onChange={(e) => setNewCategory(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#172B24] mb-1">Difficulty</label>
+                <select
+                  value={newDifficulty}
+                  onChange={(e) => setNewDifficulty(e.target.value as Course['difficulty'])}
+                  className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+                >
+                  <option value="Foundational">Foundational</option>
+                  <option value="Intermediate">Intermediate</option>
+                  <option value="Advanced">Advanced</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#172B24] mb-1">Est. Hours</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={500}
+                  value={newHours}
+                  onChange={(e) => setNewHours(Number(e.target.value))}
+                  className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm font-mono tabular-nums"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#172B24] mb-1">Cover Theme</label>
+              <select
+                value={newCover}
+                onChange={(e) => setNewCover(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+              >
+                {COVER_OPTIONS.map((opt) => (
+                  <option key={opt.url} value={opt.url}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#172B24] mb-1">Description</label>
+              <textarea
+                rows={3}
+                value={newDesc}
+                onChange={(e) => setNewDesc(e.target.value)}
+                placeholder="Describe what learners will master in this course..."
+                className="w-full px-3.5 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setCreateOpen(false)}
+                className="px-4 py-2 text-xs font-semibold text-[#4D625A] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-lg bg-[#237A5D] text-white text-xs font-semibold cursor-pointer"
+              >
+                Create & Open Editor
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+};
