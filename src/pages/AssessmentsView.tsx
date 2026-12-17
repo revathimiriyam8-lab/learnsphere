@@ -177,3 +177,182 @@ export const AssessmentsView: React.FC<AssessmentsViewProps> = ({
   useEffect(() => {
     if (viewMode !== 'runner') return;
     const timer = window.setInterval(() => {
+      setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [viewMode]);
+
+  useEffect(() => {
+    if (viewMode === 'runner' && secondsLeft === 0 && !submittedGuardRef.current) {
+      submitExam();
+    }
+  }, [viewMode, secondsLeft, submitExam]);
+
+  const openNewQuizBuilder = () => {
+    if (!currentUser) return;
+    setBuilderError('');
+    const fresh: Quiz = {
+      id: `quiz_${Date.now()}`,
+      userId: currentUser.id,
+      courseId: courses[0]?.id,
+      title: 'New Custom Assessment',
+      description: 'Test understanding across objective and open-ended questions.',
+      topic: courses[0]?.category || 'General',
+      timeLimitMinutes: 15,
+      passingScore: 70,
+      createdAt: new Date().toISOString(),
+      questions: [
+        {
+          id: `q_${Date.now()}`,
+          type: 'mcq',
+          prompt: 'Sample multiple-choice question prompt',
+          options: ['Option A', 'Option B', 'Option C', 'Option D'],
+          correctAnswer: 'Option A',
+          explanation: 'Explain why Option A is correct.',
+          points: 2,
+        },
+      ],
+    };
+    setEditingQuiz(fresh);
+    setViewMode('builder');
+  };
+
+  const handleSaveQuizValidated = async () => {
+    if (!editingQuiz) return;
+    setBuilderError('');
+    if (!editingQuiz.title.trim()) {
+      setBuilderError('Assessment title is required.');
+      return;
+    }
+    if (editingQuiz.questions.length === 0) {
+      setBuilderError('Add at least one question before saving.');
+      return;
+    }
+    for (let i = 0; i < editingQuiz.questions.length; i++) {
+      const q = editingQuiz.questions[i];
+      if (!q.prompt.trim()) {
+        setBuilderError(`Question ${i + 1} is missing a prompt.`);
+        return;
+      }
+      if (!q.correctAnswer.trim()) {
+        setBuilderError(`Question ${i + 1} needs a reference or correct answer.`);
+        return;
+      }
+    }
+    await saveQuiz(editingQuiz);
+    setEditingQuiz(null);
+    setViewMode('hub');
+  };
+
+  const handleManualGrade = async (questionId: string) => {
+    if (!reviewAttempt) return;
+    const draft = gradeDrafts[questionId];
+    if (!draft) return;
+    const linkedQuiz = quizzes.find((q) => q.id === reviewAttempt.quizId);
+    const passingScore = linkedQuiz?.passingScore ?? 70;
+
+    const updatedAnswers = reviewAttempt.answers.map((ans) =>
+      ans.questionId !== questionId
+        ? ans
+        : {
+            ...ans,
+            pointsEarned: Math.max(0, Math.min(ans.maxPoints, draft.points)),
+            isCorrect: draft.points >= ans.maxPoints / 2,
+            manualFeedback: draft.feedback.trim() || 'Evaluated against rubric',
+            evaluated: true,
+          }
+    );
+
+    const totalScore = updatedAnswers.reduce((s, a) => s + a.pointsEarned, 0);
+    const maxScore = reviewAttempt.maxScore;
+    const percentage = maxScore === 0 ? 0 : Math.round((totalScore / maxScore) * 100);
+    const needsManualReview = updatedAnswers.some((a) => !a.evaluated);
+
+    await saveQuizAttempt({
+      ...reviewAttempt,
+      answers: updatedAnswers,
+      totalScore,
+      percentage,
+      needsManualReview,
+      passed: !needsManualReview && percentage >= passingScore,
+    });
+    setGradeSavedId(questionId);
+    window.setTimeout(() => setGradeSavedId(null), 2000);
+  };
+
+  const filteredAttempts = useMemo(() => {
+    return quizAttempts.filter((att) => {
+      if (historyFilter === 'passed' && (!att.passed || att.needsManualReview)) return false;
+      if (historyFilter === 'grading' && !att.needsManualReview) return false;
+      if (historyFilter === 'review' && (att.passed || att.needsManualReview)) return false;
+      if (historySearch.trim()) {
+        const q = historySearch.toLowerCase();
+        return att.quizTitle.toLowerCase().includes(q) || att.topic.toLowerCase().includes(q);
+      }
+      return true;
+    });
+  }, [quizAttempts, historyFilter, historySearch]);
+
+  // ---------- Timed Exam Runner ----------
+  if (viewMode === 'runner' && activeQuiz) {
+    const q = activeQuiz.questions[currentIdx];
+    const mins = Math.floor(secondsLeft / 60);
+    const secs = secondsLeft % 60;
+    const lowTime = secondsLeft <= 60;
+
+    return (
+      <div className="space-y-6 max-w-5xl mx-auto">
+        <div className="bg-white border border-[#E5DDD0] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-medium text-[#237A5D]">{activeQuiz.topic}</p>
+            <h1 className="font-display text-xl font-bold text-[#172B24]">{activeQuiz.title}</h1>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <div
+              className={`px-3.5 py-2 rounded-lg border font-mono text-sm font-bold tabular-nums flex items-center gap-2 ${
+                lowTime
+                  ? 'bg-[#FFF3ED] border-[#E59C82] text-[#A43F21]'
+                  : 'bg-[#EEF9F4] border-[#C6E8D9] text-[#1B614A]'
+              }`}
+            >
+              <Clock className="w-4 h-4" />
+              {String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}
+            </div>
+            <button
+              type="button"
+              onClick={submitExam}
+              className="px-4 py-2 rounded-lg bg-[#237A5D] hover:bg-[#1B614A] text-white text-xs font-semibold cursor-pointer"
+            >
+              Submit Assessment
+            </button>
+          </div>
+        </div>
+
+        <div className="grid lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-8 bg-white border border-[#E5DDD0] rounded-2xl p-6 space-y-5">
+            {q ? (
+              <>
+                <div className="flex items-center justify-between text-xs text-[#4D625A]">
+                  <span>
+                    Question {currentIdx + 1} of {activeQuiz.questions.length} ·{' '}
+                    {q.type === 'mcq'
+                      ? 'Multiple Choice'
+                      : q.type === 'true_false'
+                      ? 'True / False'
+                      : q.type === 'fill_blank'
+                      ? 'Fill in the Blank'
+                      : 'Short Answer (Manual Evaluation)'}
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono tabular-nums">{q.points} pts</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFlaggedIds((prev) => {
+                          const next = new Set(prev);
+                          if (next.has(q.id)) next.delete(q.id);
+                          else next.add(q.id);
+                          return next;
+                        })
+                      }
