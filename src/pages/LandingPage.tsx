@@ -892,3 +892,151 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onLaun
                   <p className="text-sm text-[#4D625A] leading-relaxed max-w-2xl">
                     Track study streaks, topic mastery, daily goal adherence, and quiz score trends across 7-day
                     and 30-day windows. Download a complete workspace backup anytime and restore it cleanly.
+                  </p>
+                </div>
+                <div className="mt-6 flex items-center gap-3 text-xs font-medium text-[#237A5D]">
+                  <ShieldCheck className="w-4 h-4" />
+                  <span>All data remains private in your browser</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ Section */}
+        <section id="faq" className="max-w-4xl mx-auto px-6 py-16 lg:py-20">
+          <div className="mb-8">
+            <p className="text-sm font-medium text-[#237A5D] mb-2">Frequently Asked Questions</p>
+            <h2 className="font-display text-3xl font-bold text-[#172B24]">
+              Local persistence, privacy, and workflow details
+            </h2>
+          </div>
+
+          <div className="space-y-3">
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={item.q} className="bg-white border border-[#E5DDD0] rounded-xl overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[#FBF7F0] transition-colors"
+                  >
+                    <span className="font-semibold text-sm sm:text-base text-[#172B24]">{item.q}</span>
+                    {isOpen ? (
+                      <ChevronUp className="w-4 h-4 text-[#4D625A] shrink-0" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 text-[#4D625A] shrink-0" />
+                    )}
+                  </button>
+                  {isOpen && (
+                    <div className="px-5 pb-4 text-sm text-[#4D625A] leading-relaxed border-t border-[#F0EAE0] pt-3">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </main>
+
+      {/* Quiet Footer */}
+      <footer className="border-t border-[#E5DDD0] bg-[#F5EFE4]">
+        <div className="max-w-7xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-[#4D625A]">
+          <div>
+            <span className="font-display font-bold text-[#172B24]">LearnSphere</span>
+            <span className="mx-2" aria-hidden="true">·</span>
+            <span>Interactive Learning Environment (Local-First Storage)</span>
+          </div>
+          <div className="flex items-center gap-6">
+            <button
+              type="button"
+              onClick={() => onNavigateAuth('login')}
+              className="hover:text-[#172B24] cursor-pointer"
+            >
+              Log In
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigateAuth('register')}
+              className="hover:text-[#172B24] cursor-pointer"
+            >
+              Create Account
+            </button>
+            <button
+              type="button"
+              onClick={handleDemoStart}
+              className="font-semibold text-[#237A5D] hover:text-[#1B614A] cursor-pointer"
+            >
+              Demo Workspace
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      {/* Course Syllabus Preview Modal */}
+      {syllabusModal && (
+        <div
+          className="fixed inset-0 z-50 bg-[#172B24]/40 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="syllabus-title"
+        >
+          <div className="bg-white border border-[#E5DDD0] rounded-2xl max-w-lg w-full p-6">
+            <div className="flex items-start justify-between gap-4 mb-4">
+              <div>
+                <p className="text-xs font-medium text-[#237A5D] mb-1">
+                  {syllabusModal.category} · {syllabusModal.level}
+                </p>
+                <h3 id="syllabus-title" className="font-display text-xl font-bold text-[#172B24]">
+                  {syllabusModal.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSyllabusModal(null)}
+                className="p-2 rounded-lg text-[#4D625A] hover:bg-[#F5EFE4] cursor-pointer"
+                aria-label="Close syllabus preview"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-sm text-[#4D625A] leading-relaxed mb-5">{syllabusModal.summary}</p>
+            <div className="space-y-2 mb-6">
+              <p className="text-xs font-semibold text-[#172B24]">Included Lessons</p>
+              {syllabusModal.syllabus.map((item) => (
+                <div
+                  key={item}
+                  className="flex items-center gap-2.5 p-2.5 rounded-lg bg-[#FBF7F0] border border-[#E5DDD0] text-sm text-[#172B24]"
+                >
+                  <CheckCircle2 className="w-4 h-4 text-[#237A5D] shrink-0" />
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+            <div className="flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setSyllabusModal(null)}
+                className="px-4 py-2 text-sm font-medium text-[#4D625A] hover:text-[#172B24] cursor-pointer"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSyllabusModal(null);
+                  handleDemoStart();
+                }}
+                className="px-4 py-2 text-sm font-semibold text-white bg-[#237A5D] hover:bg-[#1B614A] rounded-lg cursor-pointer"
+              >
+                Open in Demo Workspace
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
