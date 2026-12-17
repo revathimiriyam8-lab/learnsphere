@@ -603,3 +603,205 @@ export const StudyToolsView: React.FC = () => {
                 {(
                   [
                     { key: 'again', label: 'Again', tone: 'text-[#A43F21] bg-[#FFF3ED] border-[#F5CBB9]' },
+                    { key: 'hard', label: 'Hard', tone: 'text-[#172B24] bg-[#FBF7F0] border-[#E5DDD0]' },
+                    { key: 'good', label: 'Good', tone: 'text-[#1B614A] bg-[#EEF9F4] border-[#C6E8D9]' },
+                    { key: 'easy', label: 'Easy', tone: 'text-[#237A5D] bg-white border-[#87D5B9]' },
+                  ] as const
+                ).map((btn) => (
+                  <button
+                    key={btn.key}
+                    type="button"
+                    onClick={() => handleRateCard(btn.key)}
+                    className={`p-3 rounded-xl border text-left cursor-pointer ${btn.tone}`}
+                  >
+                    <span className="block text-sm font-bold">{btn.label}</span>
+                    <span className="font-mono text-xs opacity-80 tabular-nums">
+                      {activeIntervals[btn.key]}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="bg-white border border-[#E5DDD0] rounded-2xl p-8 text-center space-y-3">
+              <CheckCircle2 className="w-8 h-8 text-[#237A5D] mx-auto" />
+              <h2 className="font-display text-lg font-bold text-[#172B24]">All due cards reviewed</h2>
+              <p className="text-sm text-[#4D625A]">
+                You are caught up for today in this deck.
+              </p>
+              {deckCards.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setPracticeAllMode(true)}
+                  className="px-4 py-2 rounded-lg bg-[#EEF9F4] border border-[#C6E8D9] text-xs font-semibold text-[#1B614A] cursor-pointer"
+                >
+                  Practice All {deckCards.length} Cards Anyway
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Deck Inventory Table */}
+          <div className="bg-white border border-[#E5DDD0] rounded-2xl overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-[#E5DDD0] flex items-center justify-between">
+              <h2 className="font-display text-base font-bold text-[#172B24]">Deck Cards ({deckCards.length})</h2>
+            </div>
+            <div className="divide-y divide-[#F0EAE0]">
+              {deckCards.map((c) => (
+                <div key={c.id} className="px-5 py-3 flex items-center justify-between gap-4 text-sm">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-[#172B24] truncate">{c.front}</p>
+                    <p className="text-xs text-[#4D625A] truncate">
+                      {c.deckName} · Next due: <span className="font-mono tabular-nums">{c.dueDate}</span> (
+                      {c.intervalDays}d)
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => openEditCard(c)}
+                      className="p-1.5 text-[#172B24] hover:bg-[#F5EFE4] rounded cursor-pointer"
+                      aria-label="Edit flashcard"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteFlashcard(c.id)}
+                      className="p-1.5 text-[#A43F21] hover:bg-[#FFF3ED] rounded cursor-pointer"
+                      aria-label="Delete flashcard"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 2. NOTES EDITOR */}
+      {toolTab === 'notes' && (
+        <div className="grid lg:grid-cols-12 gap-6 items-start">
+          <aside className="lg:col-span-4 bg-white border border-[#E5DDD0] rounded-2xl p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-base font-bold text-[#172B24]">Study Notes</h2>
+              <button
+                type="button"
+                onClick={handleCreateNote}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#237A5D] text-white text-xs font-semibold cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" /> New
+              </button>
+            </div>
+            <input
+              type="search"
+              value={noteSearch}
+              onChange={(e) => setNoteSearch(e.target.value)}
+              placeholder="Search notes or tags..."
+              className="w-full px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs"
+            />
+            <div className="space-y-1 max-h-[420px] overflow-y-auto">
+              {filteredNotes.length === 0 ? (
+                <p className="text-xs text-[#4D625A] py-4 text-center">No matching notes.</p>
+              ) : (
+                filteredNotes.map((n) => (
+                  <button
+                    key={n.id}
+                    type="button"
+                    onClick={() => setSelectedNoteId(n.id)}
+                    className={`w-full text-left p-3 rounded-xl border transition-colors cursor-pointer ${
+                      activeNote?.id === n.id
+                        ? 'bg-[#EEF9F4] border-[#C6E8D9]'
+                        : 'border-transparent hover:bg-[#FBF7F0]'
+                    }`}
+                  >
+                    <p className="text-sm font-semibold text-[#172B24] truncate">{n.title}</p>
+                    <p className="text-xs text-[#4D625A] mt-0.5 truncate">
+                      {n.tags.length > 0 ? n.tags.join(' · ') : 'No tags'}
+                    </p>
+                  </button>
+                ))
+              )}
+            </div>
+          </aside>
+
+          <div className="lg:col-span-8 bg-white border border-[#E5DDD0] rounded-2xl p-6">
+            {noteDraft ? (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <input
+                    type="text"
+                    value={noteDraft.title}
+                    onChange={(e) => setNoteDraft({ ...noteDraft, title: e.target.value })}
+                    className="flex-1 font-display text-xl font-bold text-[#172B24] bg-transparent border-b border-transparent focus:border-[#237A5D] focus:outline-none pb-1"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => deleteNote(noteDraft.id)}
+                    className="p-2 text-[#A43F21] hover:bg-[#FFF3ED] rounded-lg cursor-pointer"
+                    aria-label="Delete note"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <select
+                    value={noteDraft.courseId || ''}
+                    onChange={(e) => setNoteDraft({ ...noteDraft, courseId: e.target.value || undefined })}
+                    className="px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs"
+                  >
+                    <option value="">No Linked Course</option>
+                    {courses.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.title}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    value={noteDraft.tags.join(', ')}
+                    onChange={(e) =>
+                      setNoteDraft({
+                        ...noteDraft,
+                        tags: e.target.value
+                          .split(',')
+                          .map((t) => t.trim())
+                          .filter(Boolean),
+                      })
+                    }
+                    placeholder="Tags (comma-separated)"
+                    className="px-3 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs"
+                  />
+                </div>
+
+                <textarea
+                  rows={12}
+                  value={noteDraft.content}
+                  onChange={(e) => setNoteDraft({ ...noteDraft, content: e.target.value })}
+                  placeholder="Write summaries, equations, reflections, or key examples..."
+                  className="w-full p-4 rounded-xl border border-[#E5DDD0] bg-[#FBF7F0] text-sm leading-relaxed"
+                />
+                <div className="flex items-center justify-between text-xs text-[#4D625A]">
+                  <span>
+                    {noteSaveState === 'saving' ? 'Saving to IndexedDB...' : 'Saved locally'} · Last updated{' '}
+                    {new Date(noteDraft.updatedAt).toLocaleString()}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await saveNote(noteDraft);
+                      setNoteSaveState('saved');
+                    }}
+                    className="px-3 py-1 rounded-md bg-[#EEF9F4] text-[#1B614A] font-semibold cursor-pointer"
+                  >
+                    Save Now
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-[#4D625A]">Select or create a study note to start writing.</p>
+            )}
+          </div>
