@@ -893,3 +893,182 @@ export const AssessmentsView: React.FC<AssessmentsViewProps> = ({
                     <label className="block text-xs text-[#4D625A] mb-1">
                       Accepted Variants (comma-separated)
                     </label>
+                    <input
+                      type="text"
+                      value={(q.acceptedAnswers || []).join(', ')}
+                      onChange={(e) =>
+                        updateQuestion(q.id, {
+                          acceptedAnswers: e.target.value
+                            .split(',')
+                            .map((s) => s.trim())
+                            .filter(Boolean),
+                        })
+                      }
+                      className="w-full px-3 py-1.5 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {q.type === 'short_answer' && (
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs text-[#4D625A] mb-1">Sample Reference Answer</label>
+                    <textarea
+                      rows={2}
+                      value={q.correctAnswer}
+                      onChange={(e) => updateQuestion(q.id, { correctAnswer: e.target.value })}
+                      className="w-full px-3 py-1.5 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-[#4D625A] mb-1">Grading Rubric</label>
+                    <textarea
+                      rows={2}
+                      value={q.rubric || ''}
+                      onChange={(e) => updateQuestion(q.id, { rubric: e.target.value })}
+                      className="w-full px-3 py-1.5 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs text-[#4D625A] mb-1">Answer Explanation</label>
+                <input
+                  type="text"
+                  value={q.explanation}
+                  onChange={(e) => updateQuestion(q.id, { explanation: e.target.value })}
+                  placeholder="Shown during answer review..."
+                  className="w-full px-3 py-1.5 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs"
+                />
+              </div>
+            </div>
+          ))}
+
+          <div className="flex flex-wrap items-center gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => addQuestion('mcq')}
+              className="px-3 py-2 rounded-lg border border-[#E5DDD0] bg-white text-xs font-semibold cursor-pointer"
+            >
+              + Multiple Choice
+            </button>
+            <button
+              type="button"
+              onClick={() => addQuestion('true_false')}
+              className="px-3 py-2 rounded-lg border border-[#E5DDD0] bg-white text-xs font-semibold cursor-pointer"
+            >
+              + True / False
+            </button>
+            <button
+              type="button"
+              onClick={() => addQuestion('fill_blank')}
+              className="px-3 py-2 rounded-lg border border-[#E5DDD0] bg-white text-xs font-semibold cursor-pointer"
+            >
+              + Fill-in-the-Blank
+            </button>
+            <button
+              type="button"
+              onClick={() => addQuestion('short_answer')}
+              className="px-3 py-2 rounded-lg border border-[#F5CBB9] bg-[#FFF3ED] text-xs font-semibold text-[#A43F21] cursor-pointer"
+            >
+              + Short Answer (Rubric)
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ---------- Assessments Hub ----------
+  const avgScore =
+    quizAttempts.length > 0
+      ? Math.round(quizAttempts.reduce((s, a) => s + a.percentage, 0) / quizAttempts.length)
+      : 0;
+  const passCount = quizAttempts.filter((a) => a.passed).length;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-[#172B24]">Assessment Engine</h1>
+          <p className="text-sm text-[#4D625A]">
+            Timed examinations, automatic objective scoring, manual short-answer rubrics, and score history.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={openNewQuizBuilder}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#237A5D] hover:bg-[#1B614A] text-white text-xs font-semibold cursor-pointer self-start"
+        >
+          <Plus className="w-4 h-4" />
+          Create Assessment
+        </button>
+      </div>
+
+      {/* Segmented Hub Tabs */}
+      <div className="inline-flex p-1 rounded-lg bg-[#F5EFE4] border border-[#E5DDD0]">
+        <button
+          type="button"
+          onClick={() => setHubTab('quizzes')}
+          className={`px-4 py-2 rounded-md text-xs font-semibold cursor-pointer ${
+            hubTab === 'quizzes' ? 'bg-white text-[#172B24] shadow-xs' : 'text-[#4D625A]'
+          }`}
+        >
+          Assessments ({quizzes.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setHubTab('history')}
+          className={`px-4 py-2 rounded-md text-xs font-semibold cursor-pointer ${
+            hubTab === 'history' ? 'bg-white text-[#172B24] shadow-xs' : 'text-[#4D625A]'
+          }`}
+        >
+          Quiz History & Analysis ({quizAttempts.length})
+        </button>
+      </div>
+
+      {hubTab === 'quizzes' ? (
+        quizzes.length === 0 ? (
+          <div className="bg-white border border-[#E5DDD0] rounded-2xl p-10 text-center">
+            <ClipboardCheck className="w-8 h-8 text-[#4D625A] mx-auto mb-3" />
+            <h2 className="font-display text-lg font-bold text-[#172B24] mb-1">No assessments created yet</h2>
+            <p className="text-sm text-[#4D625A] mb-4">
+              Create your first assessment with multiple-choice, true/false, fill-blank, or essay rubric questions.
+            </p>
+            <button
+              type="button"
+              onClick={openNewQuizBuilder}
+              className="px-4 py-2 rounded-lg bg-[#237A5D] text-white text-xs font-semibold cursor-pointer"
+            >
+              Create Assessment
+            </button>
+          </div>
+        ) : (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {quizzes.map((quiz) => {
+              const totalPts = quiz.questions.reduce((s, q) => s + q.points, 0);
+              const confirming = confirmDeleteQuizId === quiz.id;
+              return (
+                <article
+                  key={quiz.id}
+                  className="bg-white border border-[#E5DDD0] rounded-2xl p-5 flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between text-xs text-[#4D625A] mb-2">
+                      <span>{quiz.topic}</span>
+                      <span className="font-mono tabular-nums">
+                        {quiz.timeLimitMinutes}m · {quiz.questions.length} Qs
+                      </span>
+                    </div>
+                    <h2 className="font-display text-lg font-bold text-[#172B24] mb-1.5">{quiz.title}</h2>
+                    <p className="text-sm text-[#4D625A] mb-4">{quiz.description}</p>
+                  </div>
+
+                  <div className="space-y-3 pt-3 border-t border-[#F0EAE0]">
+                    <p className="text-xs text-[#4D625A] font-mono tabular-nums">
+                      Pass target: {quiz.passingScore}% · Total: {totalPts} pts
+                    </p>
+                    {confirming ? (
