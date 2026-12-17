@@ -212,3 +212,110 @@ export const AnalyticsView: React.FC = () => {
             <Award className="w-4 h-4 text-[#C8522E]" />
           </div>
           <p className="font-mono text-2xl font-bold text-[#172B24] tabular-nums">
+            {avgQuizScore !== null ? `${avgQuizScore}%` : '—'}
+          </p>
+        </div>
+      </div>
+
+      {/* Charts Row */}
+      <div className="grid lg:grid-cols-12 gap-6">
+        {/* Study Time Bar Chart */}
+        <div className="lg:col-span-7 bg-white border border-[#E5DDD0] rounded-2xl p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="font-display text-lg font-bold text-[#172B24]">Daily Study Time</h2>
+              <p className="text-xs text-[#4D625A]">
+                Dashed line indicates your {dailyGoal}-minute daily goal
+              </p>
+            </div>
+            <span className="font-mono text-xs text-[#237A5D] font-semibold tabular-nums">
+              Avg {Math.round(windowMinutes / daysCount)} min/day
+            </span>
+          </div>
+
+          <svg viewBox="0 0 560 210" className="w-full h-auto" role="img" aria-label="Study time chart">
+            <line x1="36" y1="20" x2="36" y2="175" stroke="#E5DDD0" strokeWidth="1" />
+            <line x1="36" y1="175" x2="545" y2="175" stroke="#E5DDD0" strokeWidth="1" />
+
+            {/* Daily goal dashed line */}
+            {(() => {
+              const goalY = 175 - (dailyGoal / maxMinutes) * 145;
+              return (
+                <line
+                  x1="36"
+                  y1={goalY}
+                  x2="545"
+                  y2={goalY}
+                  stroke="#C8522E"
+                  strokeDasharray="4 4"
+                  strokeWidth="1.2"
+                />
+              );
+            })()}
+
+            {dailySeries.map((d, idx) => {
+              const slotW = 505 / dailySeries.length;
+              const barW = Math.max(6, Math.min(28, slotW * 0.65));
+              const x = 40 + idx * slotW + (slotW - barW) / 2;
+              const barH = Math.max(2, (d.minutes / maxMinutes) * 145);
+              const y = 175 - barH;
+              const hitGoal = d.minutes >= dailyGoal;
+              const showLabel = reportWindow === 'weekly' || idx % 5 === 0 || idx === dailySeries.length - 1;
+              return (
+                <g key={d.date}>
+                  <rect
+                    x={x}
+                    y={y}
+                    width={barW}
+                    height={barH}
+                    rx="3"
+                    fill={d.minutes === 0 ? '#EDE6DA' : hitGoal ? '#237A5D' : '#87D5B9'}
+                  >
+                    <title>
+                      {d.date}: {d.minutes} min
+                    </title>
+                  </rect>
+                  {showLabel && (
+                    <text
+                      x={x + barW / 2}
+                      y="194"
+                      textAnchor="middle"
+                      fontSize="9"
+                      fill="#576E65"
+                    >
+                      {d.label}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+            <text x="6" y="26" fontSize="9" fill="#576E65">
+              {maxMinutes}m
+            </text>
+            <text x="12" y="176" fontSize="9" fill="#576E65">
+              0m
+            </text>
+          </svg>
+        </div>
+
+        {/* Quiz Performance Trend */}
+        <div className="lg:col-span-5 bg-white border border-[#E5DDD0] rounded-2xl p-6 flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="font-display text-lg font-bold text-[#172B24]">Quiz Performance Trend</h2>
+              <p className="text-xs text-[#4D625A]">Percentage score across recent attempts</p>
+            </div>
+            <TrendingUp className="w-4 h-4 text-[#C8522E]" />
+          </div>
+
+          {trendAttempts.length === 0 ? (
+            <div className="py-12 text-center text-sm text-[#4D625A]">
+              Complete an assessment to view your score trajectory.
+            </div>
+          ) : (
+            <svg viewBox="0 0 380 200" className="w-full h-auto" role="img" aria-label="Quiz score trend">
+              <line x1="34" y1="20" x2="34" y2="165" stroke="#E5DDD0" strokeWidth="1" />
+              <line x1="34" y1="165" x2="365" y2="165" stroke="#E5DDD0" strokeWidth="1" />
+              <text x="4" y="25" fontSize="9" fill="#576E65">100%</text>
+              <text x="10" y="95" fontSize="9" fill="#576E65">50%</text>
+              <text x="16" y="166" fontSize="9" fill="#576E65">0%</text>
