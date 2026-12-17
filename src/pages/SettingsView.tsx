@@ -99,3 +99,103 @@ export const SettingsView: React.FC = () => {
   const handleRestoreFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as WorkspaceBackup;
+      await restoreFromBackup(parsed);
+      setBackupStatus({
+        ok: true,
+        msg: `Restored backup from ${new Date(parsed.exportedAt).toLocaleDateString()} (${parsed.courses.length} courses).`,
+      });
+    } catch (err) {
+      setBackupStatus({
+        ok: false,
+        msg: err instanceof Error ? err.message : 'Failed to restore backup file.',
+      });
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const totalMediaKb = Math.round(media.reduce((s, m) => s + m.size, 0) / 1024);
+
+  return (
+    <div className="space-y-6 max-w-4xl">
+      <div>
+        <h1 className="font-display text-2xl font-bold text-[#172B24]">Profile, Backup & Settings</h1>
+        <p className="text-sm text-[#4D625A]">
+          Manage your learning targets, session expiry, export or restore local IndexedDB backups, and review storage boundaries.
+        </p>
+      </div>
+
+      {/* Profile Settings */}
+      <form onSubmit={handleSaveProfile} className="bg-white border border-[#E5DDD0] rounded-2xl p-6 space-y-4">
+        <h2 className="font-display text-lg font-bold text-[#172B24]">Profile, Learning Goals & Session</h2>
+        {profileError && (
+          <p className="text-xs font-semibold text-[#A43F21] bg-[#FFF3ED] border border-[#E59C82] p-2.5 rounded-lg">
+            {profileError}
+          </p>
+        )}
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-[#4D625A] mb-1">Display Name</label>
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full px-3.5 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#4D625A] mb-1">Focus Area</label>
+            <input
+              type="text"
+              value={focusArea}
+              onChange={(e) => setFocusArea(e.target.value)}
+              className="w-full px-3.5 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#4D625A] mb-1">Daily Study Goal (min)</label>
+            <input
+              type="number"
+              min={10}
+              max={480}
+              value={dailyGoalMinutes}
+              onChange={(e) => setDailyGoalMinutes(Number(e.target.value))}
+              className="w-full px-3.5 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm font-mono tabular-nums"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#4D625A] mb-1">Weekly Quiz Goal</label>
+            <input
+              type="number"
+              min={1}
+              max={30}
+              value={weeklyQuizGoal}
+              onChange={(e) => setWeeklyQuizGoal(Number(e.target.value))}
+              className="w-full px-3.5 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm font-mono tabular-nums"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#4D625A] mb-1">Local Session Timeout</label>
+            <select
+              value={sessionTimeoutHours}
+              onChange={(e) => setSessionTimeoutHours(Number(e.target.value))}
+              className="w-full px-3.5 py-2 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-sm"
+            >
+              <option value={8}>8 hours</option>
+              <option value={24}>24 hours</option>
+              <option value={168}>7 days</option>
+            </select>
+          </div>
+          <div className="flex flex-col justify-end">
+            <p className="text-xs text-[#4D625A]">
+              Current session expires:{' '}
+              <span className="font-mono text-[#172B24] tabular-nums">
+                {session?.expiresAt ? new Date(session.expiresAt).toLocaleString() : '—'}
+              </span>
+            </p>
+          </div>
+        </div>
