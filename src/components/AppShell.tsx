@@ -83,3 +83,86 @@ export const AppShell: React.FC<AppShellProps> = ({ activeTab, onSelectTab, brea
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-lg bg-[#FFE9DE] border border-[#F5CBB9] text-[#A43F21] font-display font-bold text-xs flex items-center justify-center shrink-0">
             {initials}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-[#172B24] truncate">{currentUser?.name}</p>
+            <p className="text-xs text-[#4D625A] truncate">
+              {currentUser?.isDemo ? 'Local Demo Session' : currentUser?.email}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={logout}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-[#E5DDD0] bg-white hover:bg-[#FFF3ED] text-xs font-semibold text-[#172B24] transition-colors cursor-pointer"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+          Sign Out
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#FBF7F0] text-[#172B24] flex">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:block w-64 shrink-0 bg-white border-r border-[#E5DDD0] sticky top-0 h-screen">
+        {renderNavContent()}
+      </aside>
+
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-[#172B24]/30"
+            onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
+          />
+          <aside className="relative w-64 max-w-[85vw] bg-white border-r border-[#E5DDD0] h-full z-10">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              className="absolute top-4 right-4 p-1.5 rounded-lg text-[#4D625A] hover:bg-[#F5EFE4] cursor-pointer"
+              aria-label="Close navigation menu"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            {renderNavContent()}
+          </aside>
+        </div>
+      )}
+
+      {/* Main Content Viewport */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        <header className="sticky top-0 z-20 bg-[#FBF7F0]/95 backdrop-blur-sm border-b border-[#E5DDD0] px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              className="lg:hidden p-2 rounded-lg border border-[#E5DDD0] bg-white text-[#172B24] cursor-pointer"
+              aria-label="Open navigation menu"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+            <div className="flex items-center gap-2 text-sm min-w-0">
+              <span className="font-semibold text-[#4D625A]">Workspace</span>
+              <span className="text-[#9AA8A1]" aria-hidden="true">/</span>
+              <span className="font-display font-bold text-[#172B24] truncate">
+                {breadcrumb || NAV_ITEMS.find((n) => n.id === activeTab)?.label}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 text-xs text-[#4D625A] shrink-0">
+            <span className="hidden sm:inline">Daily Goal:</span>
+            <span className="font-mono font-semibold text-[#237A5D] tabular-nums">
+              {currentUser?.dailyGoalMinutes || 45}m
+            </span>
+          </div>
+        </header>
+
+        <main className="flex-1 px-4 sm:px-8 py-6 max-w-7xl w-full mx-auto">{children}</main>
+      </div>
+    </div>
+  );
+};
