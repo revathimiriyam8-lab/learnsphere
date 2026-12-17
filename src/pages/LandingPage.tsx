@@ -743,3 +743,152 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateAuth, onLaun
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                    selectedCategory === cat
+                      ? 'bg-white text-[#172B24] shadow-xs'
+                      : 'text-[#4D625A] hover:text-[#172B24]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {filteredCourses.map((course) => (
+              <article
+                key={course.id}
+                className="bg-white border border-[#E5DDD0] rounded-2xl overflow-hidden flex flex-col"
+              >
+                <div className="aspect-[4/3] bg-[#F5EFE4] overflow-hidden border-b border-[#E5DDD0]">
+                  <img
+                    src={course.image}
+                    alt={course.title}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="p-5 flex-1 flex flex-col">
+                  <div className="flex items-center gap-2 text-xs font-medium text-[#4D625A] mb-2">
+                    <span>{course.category}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{course.level}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono tabular-nums">{course.hours}h</span>
+                  </div>
+                  <h3 className="font-display text-lg font-semibold text-[#172B24] leading-snug mb-2">
+                    {course.title}
+                  </h3>
+                  <p className="text-sm text-[#4D625A] leading-relaxed mb-5 flex-1">
+                    {course.summary}
+                  </p>
+                  <div className="flex items-center gap-2 pt-3 border-t border-[#F0EAE0]">
+                    <button
+                      type="button"
+                      onClick={() => setSyllabusModal(course)}
+                      className="flex-1 px-3 py-2 text-xs font-semibold text-[#172B24] bg-[#FBF7F0] hover:bg-[#F5EFE4] border border-[#E5DDD0] rounded-lg transition-colors cursor-pointer"
+                    >
+                      Preview Syllabus
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDemoStart}
+                      className="px-3 py-2 text-xs font-semibold text-white bg-[#237A5D] hover:bg-[#1B614A] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      Open Course
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Platform Features (Asymmetric Bento) */}
+        <section id="features" className="bg-white border-y border-[#E5DDD0] py-16 lg:py-20">
+          <div className="max-w-7xl mx-auto px-6">
+            <div className="max-w-2xl mb-10">
+              <p className="text-sm font-medium text-[#C8522E] mb-2">Platform Architecture</p>
+              <h2 className="font-display text-3xl font-bold text-[#172B24]">
+                Built for serious independent study
+              </h2>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-6">
+              <div className="md:col-span-2 p-7 rounded-2xl bg-[#EEF9F4] border border-[#C6E8D9] flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="font-mono text-sm font-semibold text-[#237A5D]">01. Course Authoring Studio</span>
+                    <BookOpen className="w-5 h-5 text-[#237A5D]" />
+                  </div>
+                  <h3 className="font-display text-2xl font-bold text-[#172B24] mb-2">
+                    Modules, Rich Text Lessons & Local Video Attachments
+                  </h3>
+                  <p className="text-sm text-[#334C43] leading-relaxed max-w-2xl">
+                    Structure multi-module curricula, reorder courses and lessons, write formatted lessons with
+                    code snippets and callouts, attach local MP4/WebM lectures or diagrams, and export portable
+                    course packages as JSON files.
+                  </p>
+                </div>
+                <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-[#1B614A]">
+                  <span>Rich-Text Editor</span>
+                  <span aria-hidden="true">·</span>
+                  <span>IndexedDB Media Blobs</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Course Import / Export</span>
+                </div>
+              </div>
+
+              <div className="p-7 rounded-2xl bg-[#FFF3ED] border border-[#F5CBB9] flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="font-mono text-sm font-semibold text-[#C8522E]">02. Assessment Engine</span>
+                    <FileCheck2 className="w-5 h-5 text-[#C8522E]" />
+                  </div>
+                  <h3 className="font-display text-xl font-bold text-[#172B24] mb-2">
+                    Timed Exams & Manual Rubrics
+                  </h3>
+                  <p className="text-sm text-[#4D625A] leading-relaxed">
+                    Combine auto-graded MCQ, True/False, and Fill-in-the-Blank questions with Short-Answer
+                    prompts graded against your own rubric.
+                  </p>
+                </div>
+                <p className="mt-6 text-xs font-medium text-[#A43F21]">
+                  Countdown Timer · Full Answer Review
+                </p>
+              </div>
+
+              <div className="p-7 rounded-2xl bg-[#FBF7F0] border border-[#E5DDD0] flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="font-mono text-sm font-semibold text-[#237A5D]">03. Study Suite</span>
+                    <Clock className="w-5 h-5 text-[#237A5D]" />
+                  </div>
+                  <h3 className="font-display text-xl font-bold text-[#172B24] mb-2">
+                    Flashcards, Pomodoro & Planner
+                  </h3>
+                  <p className="text-sm text-[#4D625A] leading-relaxed">
+                    Pair SM-2 spaced repetition decks with a session-logging Pomodoro timer, learning calendar,
+                    notebook, and formula glossary.
+                  </p>
+                </div>
+                <p className="mt-6 text-xs font-medium text-[#4D625A]">
+                  6 Integrated Tools
+                </p>
+              </div>
+
+              <div className="md:col-span-2 p-7 rounded-2xl bg-[#FBF7F0] border border-[#E5DDD0] flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="font-mono text-sm font-semibold text-[#172B24]">
+                      04. Analytics & Portable Backups
+                    </span>
+                    <Layers className="w-5 h-5 text-[#172B24]" />
+                  </div>
+                  <h3 className="font-display text-2xl font-bold text-[#172B24] mb-2">
+                    Weekly & Monthly Reports Without Cloud Lock-In
+                  </h3>
+                  <p className="text-sm text-[#4D625A] leading-relaxed max-w-2xl">
+                    Track study streaks, topic mastery, daily goal adherence, and quiz score trends across 7-day
+                    and 30-day windows. Download a complete workspace backup anytime and restore it cleanly.
