@@ -1072,3 +1072,181 @@ export const AssessmentsView: React.FC<AssessmentsViewProps> = ({
                       Pass target: {quiz.passingScore}% · Total: {totalPts} pts
                     </p>
                     {confirming ? (
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold text-[#A43F21]">Delete quiz?</span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              deleteQuiz(quiz.id);
+                              setConfirmDeleteQuizId(null);
+                            }}
+                            className="px-2.5 py-1 rounded bg-[#C8522E] text-white font-semibold cursor-pointer"
+                          >
+                            Confirm
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteQuizId(null)}
+                            className="px-2 py-1 text-[#4D625A] cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => startExam(quiz)}
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#237A5D] hover:bg-[#1B614A] text-white text-xs font-semibold cursor-pointer"
+                        >
+                          <Play className="w-3.5 h-3.5" />
+                          Start Timed Exam
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setBuilderError('');
+                            setEditingQuiz(quiz);
+                            setViewMode('builder');
+                          }}
+                          title="Edit quiz"
+                          className="p-2 rounded-lg border border-[#E5DDD0] text-[#172B24] hover:bg-[#F5EFE4] cursor-pointer"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteQuizId(quiz.id)}
+                          title="Delete quiz"
+                          className="p-2 rounded-lg border border-[#E5DDD0] text-[#A43F21] hover:bg-[#FFF3ED] cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )
+      ) : (
+        <div className="space-y-5">
+          <div className="grid grid-cols-3 gap-4">
+            <div className="bg-white border border-[#E5DDD0] rounded-xl p-4">
+              <p className="text-xs text-[#4D625A]">Completed Attempts</p>
+              <p className="font-mono text-2xl font-bold text-[#172B24] tabular-nums mt-1">
+                {quizAttempts.length}
+              </p>
+            </div>
+            <div className="bg-white border border-[#E5DDD0] rounded-xl p-4">
+              <p className="text-xs text-[#4D625A]">Average Score</p>
+              <p className="font-mono text-2xl font-bold text-[#237A5D] tabular-nums mt-1">
+                {quizAttempts.length ? `${avgScore}%` : '—'}
+              </p>
+            </div>
+            <div className="bg-white border border-[#E5DDD0] rounded-xl p-4">
+              <p className="text-xs text-[#4D625A]">Assessments Passed</p>
+              <p className="font-mono text-2xl font-bold text-[#172B24] tabular-nums mt-1">
+                {passCount} / {quizAttempts.length}
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-white border border-[#E5DDD0] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="relative flex-1 min-w-[200px] max-w-sm">
+              <Search className="w-4 h-4 text-[#4D625A] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="search"
+                value={historySearch}
+                onChange={(e) => setHistorySearch(e.target.value)}
+                placeholder="Filter quiz history..."
+                className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-[#E5DDD0] bg-[#FBF7F0] text-xs"
+              />
+            </div>
+            <div className="inline-flex p-1 rounded-lg bg-[#F5EFE4] border border-[#E5DDD0]">
+              {[
+                { id: 'all', label: 'All' },
+                { id: 'passed', label: 'Passed' },
+                { id: 'grading', label: 'Needs Grading' },
+                { id: 'review', label: 'Below Target' },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setHistoryFilter(tab.id as typeof historyFilter)}
+                  className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer ${
+                    historyFilter === tab.id ? 'bg-white text-[#172B24]' : 'text-[#4D625A]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-white border border-[#E5DDD0] rounded-2xl overflow-hidden">
+            {filteredAttempts.length === 0 ? (
+              <div className="p-8 text-center">
+                <ClipboardCheck className="w-8 h-8 text-[#4D625A] mx-auto mb-2" />
+                <p className="text-sm text-[#4D625A]">No matching quiz attempts found.</p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-[#F5EFE4] border-b border-[#E5DDD0] text-xs font-semibold text-[#4D625A]">
+                    <tr>
+                      <th className="px-5 py-3">Assessment</th>
+                      <th className="px-5 py-3">Topic</th>
+                      <th className="px-5 py-3">Date</th>
+                      <th className="px-5 py-3 text-right">Score</th>
+                      <th className="px-5 py-3">Status</th>
+                      <th className="px-5 py-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F0EAE0]">
+                    {filteredAttempts.map((att) => (
+                      <tr key={att.id} className="hover:bg-[#FBF7F0]">
+                        <td className="px-5 py-3 font-semibold text-[#172B24]">{att.quizTitle}</td>
+                        <td className="px-5 py-3 text-[#4D625A]">{att.topic}</td>
+                        <td className="px-5 py-3 text-[#4D625A] font-mono text-xs tabular-nums">
+                          {new Date(att.submittedAt).toLocaleDateString()}
+                        </td>
+                        <td className="px-5 py-3 text-right font-mono font-semibold tabular-nums">
+                          {att.percentage}% ({att.totalScore}/{att.maxScore})
+                        </td>
+                        <td className="px-5 py-3 text-xs font-semibold">
+                          {att.needsManualReview ? (
+                            <span className="text-[#C8522E]">Needs Grading</span>
+                          ) : att.passed ? (
+                            <span className="text-[#237A5D]">Passed</span>
+                          ) : (
+                            <span className="text-[#A43F21]">Review</span>
+                          )}
+                        </td>
+                        <td className="px-5 py-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setReviewAttemptId(att.id);
+                              setViewMode('review');
+                            }}
+                            className="text-xs font-semibold text-[#237A5D] hover:underline cursor-pointer"
+                          >
+                            {att.needsManualReview ? 'Grade & Review' : 'Review Answers'}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
